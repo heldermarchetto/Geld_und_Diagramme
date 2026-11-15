@@ -1,0 +1,1011 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sterne sammeln – Geld &amp; Diagramme (Klasse 5)</title>
+<style>
+:root{
+  --bg:#f4f1ea; --card:#fff; --ink:#1f2a37; --muted:#6b7280; --line:#e5e1d8;
+  --geld:#e3a21a; --geld-l:#fff4d9; --diag:#2f80c9; --diag-l:#e3f0fb;
+  --ok:#1f9d55; --ok-l:#e3f6ea; --bad:#d64545; --bad-l:#fde8e8; --star:#f5b301;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-size:17px;line-height:1.45}
+button{font:inherit;cursor:pointer}
+header{position:sticky;top:0;z-index:20;background:#1f2a37;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+.hrow{display:flex;align-items:center;gap:8px;padding:8px 12px;flex-wrap:wrap}
+.hbtn{background:#334155;color:#fff;border:0;border-radius:10px;padding:8px 12px;font-weight:600}
+.hbtn:hover{background:#475569}
+.hbtn.save{background:#16a34a}
+.ttl{flex:1;font-weight:700;font-size:1.05rem;min-width:140px}
+.tbtn{border:2px solid transparent;border-radius:12px;padding:6px 12px;font-weight:700;color:#1f2a37}
+.tbtn.geld{background:var(--geld-l)} .tbtn.diag{background:var(--diag-l)}
+.tbtn.active{border-color:#fff;box-shadow:0 0 0 2px #f5b301}
+.tbtn small{font-weight:600;color:#475569}
+.total{margin-left:auto;display:flex;gap:14px;align-items:center;font-weight:700}
+.total .big{font-size:1.25rem;color:#ffd54a}
+.total .err{color:#fca5a5;font-weight:600}
+.bump{animation:bump .6s}
+@keyframes bump{30%{transform:scale(1.5)}100%{transform:scale(1)}}
+.prog{height:6px;background:#334155}
+.prog div{height:100%;background:linear-gradient(90deg,#f5b301,#ffd54a);width:0;transition:width .4s}
+main{max-width:1100px;margin:0 auto;padding:16px}
+/* home */
+.home h1{font-size:1.7rem;margin:.4em 0 .1em}
+.home p{color:var(--muted);margin:.2em 0 1em}
+.choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:18px}
+.choice{border:0;border-radius:20px;padding:26px;text-align:left;color:var(--ink);box-shadow:0 4px 14px rgba(0,0,0,.08);transition:transform .15s}
+.choice:hover{transform:translateY(-3px)}
+.choice.geld{background:var(--geld-l);border-left:10px solid var(--geld)}
+.choice.diag{background:var(--diag-l);border-left:10px solid var(--diag)}
+.choice .letter{font-size:2.6rem;font-weight:800}
+.choice .name{font-size:1.5rem;font-weight:800}
+.choice .sub{color:var(--muted);margin-top:4px}
+.choice .stars{margin-top:12px;font-weight:700;font-size:1.1rem}
+.rules{background:#fff;border-radius:16px;padding:14px 18px;margin-top:18px;box-shadow:0 2px 8px rgba(0,0,0,.05)}
+.rules li{margin:4px 0}
+/* topic */
+.topic-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}
+.topic-head h2{margin:0;font-size:1.4rem}
+.levels{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+.lvl{display:flex;flex-wrap:wrap;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:6px 10px}
+.lvl .lname{font-weight:700;font-size:.9rem;color:var(--muted);min-width:150px}
+.chip{border:2px solid var(--line);background:#fff;border-radius:10px;padding:4px 10px;font-weight:700;font-size:.92rem}
+.chip .cs{font-weight:600;color:var(--muted);font-size:.8rem;margin-left:4px}
+.chip.cur{border-color:var(--ink);background:#fffbea}
+.chip.full{background:var(--ok-l);border-color:var(--ok)}
+.chip.part{background:#fff7e0}
+.task{background:var(--card);border-radius:18px;padding:18px 20px;box-shadow:0 3px 12px rgba(0,0,0,.06)}
+.task-top{display:flex;gap:10px;align-items:baseline;flex-wrap:wrap}
+.task-top .nr{background:var(--ink);color:#fff;border-radius:8px;padding:2px 10px;font-weight:800}
+.task-top h3{margin:0;font-size:1.25rem}
+.task-top .tstars{margin-left:auto;font-weight:700}
+.ttext{margin:10px 0}
+.gloss{font-size:.85rem;color:#4b5563;background:#f3f4f6;border-radius:8px;padding:4px 10px;display:inline-block;margin-bottom:8px}
+.gloss b{color:#111}
+.fig{margin:10px 0;overflow-x:auto}
+.fig svg{max-width:100%;height:auto;display:block}
+.fig>svg:not(.builder){max-width:620px}
+.figrow{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.figrow>*{flex:1 1 300px}
+table.t{border-collapse:collapse;margin:6px 0;font-size:.95rem}
+table.t td,table.t th{border-bottom:1px solid var(--line);padding:4px 12px;text-align:left}
+table.t th{background:#eef5e4}
+table.t td.n{text-align:right;font-variant-numeric:tabular-nums}
+.item{border:2px solid var(--line);border-radius:14px;padding:12px 14px;margin:12px 0;background:#fcfcfb}
+.item.done{border-color:var(--ok);background:var(--ok-l)}
+.item.shown{border-color:#9ca3af;background:#f3f4f6}
+.ihead{display:flex;gap:8px;align-items:flex-start}
+.ilet{font-weight:800;min-width:26px}
+.iq{flex:1}
+.istars{font-size:1.15rem;letter-spacing:1px;white-space:nowrap}
+.istars .on{color:var(--star)} .istars .off{color:#d1d5db}
+.fields{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin:8px 0 4px 34px}
+.fld{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+.fld input,.fld select{font:inherit;font-size:1.05rem;border:2px solid #cbd5e1;border-radius:9px;padding:6px 8px;background:#fff;width:110px;text-align:right}
+.fld select{width:auto;text-align:left}
+.fld.wide input{width:140px}
+.fld input.ok,.fld select.ok{border-color:var(--ok);background:var(--ok-l)}
+.fld input.bad,.fld select.bad{border-color:var(--bad);background:var(--bad-l)}
+.fld .pre{font-weight:600}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:8px 14px;margin:8px 0 4px 34px}
+.fgrid .fld{justify-content:space-between}
+.acts{display:flex;gap:8px;align-items:center;margin:8px 0 0 34px;flex-wrap:wrap}
+.btn{border:0;border-radius:10px;padding:8px 16px;font-weight:700;background:var(--ink);color:#fff}
+.btn.sec{background:#e5e7eb;color:var(--ink)}
+.btn.sol{background:#6b7280}
+.btn.save2{background:#16a34a}
+.btn:disabled{opacity:.45;cursor:default}
+.fb{margin:8px 0 0 34px;font-weight:600;border-radius:10px;padding:6px 10px;display:none}
+.fb.bad{display:block;background:var(--bad-l);color:#9b1c1c}
+.fb.ok{display:block;background:var(--ok-l);color:#14532d}
+.fb.info{display:block;background:#eef2ff;color:#3730a3}
+.opts{display:flex;flex-direction:column;gap:6px;margin:8px 0 0 34px}
+.opt{border:2px solid #cbd5e1;background:#fff;border-radius:10px;padding:8px 12px;text-align:left}
+.opt:hover{border-color:#64748b}
+.opt.bad{border-color:var(--bad);background:var(--bad-l);text-decoration:line-through;color:#7f1d1d}
+.opt.ok{border-color:var(--ok);background:var(--ok-l);font-weight:700}
+.nav{display:flex;justify-content:space-between;margin-top:14px;gap:8px}
+.cards{display:flex;flex-wrap:wrap;gap:8px}
+.card{background:#fde9a8;border-radius:20px;padding:6px 8px 6px 14px;font-weight:700;display:inline-flex;align-items:center;gap:8px}
+.card .cl{border-radius:50%;width:26px;height:26px;display:inline-flex;align-items:center;justify-content:center;color:#fff;font-size:.9rem}
+.fig svg.builder{max-width:640px}
+.builder{touch-action:none;user-select:none;-webkit-user-select:none}
+.bctl{display:flex;flex-wrap:wrap;gap:6px 12px;margin:6px 0 0 34px}
+.bctl .bc{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:3px 6px}
+.bctl button{border:0;background:#e5e7eb;border-radius:8px;width:32px;height:32px;font-weight:800;font-size:1.1rem}
+.bctl .bv{min-width:62px;text-align:center;font-weight:700;font-variant-numeric:tabular-nums}
+.bctl .bc.bad{border-color:var(--bad);background:var(--bad-l)}
+.bctl .bc.ok{border-color:var(--ok);background:var(--ok-l)}
+.note{font-size:.9rem;color:var(--muted)}
+/* modal */
+#modal{position:fixed;inset:0;background:rgba(15,23,42,.6);display:none;align-items:flex-start;justify-content:center;z-index:50;overflow:auto;padding:20px}
+#modal.open{display:flex}
+.mbox{background:#fff;border-radius:18px;padding:18px;max-width:820px;width:100%}
+.mbox h2{margin:.2em 0 .5em}
+.mbox input{font:inherit;border:2px solid #cbd5e1;border-radius:10px;padding:8px 10px;width:260px}
+.mbox img{width:100%;border:1px solid var(--line);border-radius:10px;margin-top:12px}
+.mrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
+.toast{position:fixed;left:50%;top:110px;transform:translateX(-50%);background:#1f2a37;color:#ffd54a;font-weight:800;font-size:1.4rem;padding:10px 22px;border-radius:14px;z-index:60;pointer-events:none;animation:toast 1.3s forwards}
+@keyframes toast{0%{opacity:0;transform:translate(-50%,10px)}15%{opacity:1;transform:translate(-50%,0)}75%{opacity:1}100%{opacity:0;transform:translate(-50%,-20px)}}
+/* online speichern */
+.cstat{font-size:.82rem;font-weight:700;padding:6px 10px;border-radius:10px;background:#334155;color:#e2e8f0;white-space:nowrap}
+.cstat:empty{display:none}
+.cstat.ok{color:#86efac}.cstat.busy{color:#fde68a}.cstat.off{color:#fca5a5}
+.cstat.big{font-size:1rem;background:#1f2a37}
+.fs-ov{position:fixed;inset:0;background:rgba(15,23,42,.75);display:flex;align-items:flex-start;justify-content:center;z-index:100;padding:40px 16px;overflow:auto}
+.fs-box{background:#fff;border-radius:20px;padding:22px 24px;max-width:420px;width:100%;box-shadow:0 10px 40px rgba(0,0,0,.3)}
+.fs-box h2{margin:.1em 0 .4em;font-size:1.6rem}
+.fs-box label{display:block;font-weight:700;margin:12px 0 4px}
+.fs-box input{font:inherit;font-size:1.3rem;width:100%;border:2px solid #cbd5e1;border-radius:12px;padding:10px 12px}
+.fs-box input:focus{outline:none;border-color:#2f80c9}
+.fs-box .go{margin-top:16px;width:100%;font-size:1.2rem;padding:12px;border-radius:12px;border:0;background:#16a34a;color:#fff;font-weight:800}
+.fs-box .go:disabled{opacity:.5}
+.fs-msg{margin-top:12px;font-weight:600;border-radius:10px;padding:8px 10px;display:none}
+.fs-msg.bad{display:block;background:var(--bad-l);color:#9b1c1c}
+.fs-msg.info{display:block;background:#eef2ff;color:#3730a3}
+@media (max-width:640px){
+  .fields,.acts,.fb,.opts,.fgrid,.bctl{margin-left:0}
+  .total{margin-left:0}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="hrow">
+    <button class="hbtn" id="homeBtn">🏠 Start</button>
+    <div class="ttl">⭐ Sterne sammeln · Klasse 5</div>
+    <span class="cstat" id="cloudStatus"></span>
+    <button class="hbtn save" id="saveBtn">💾 Speichern</button>
+  </div>
+  <div class="hrow" style="padding-top:0">
+    <button class="tbtn geld" data-topic="geld">A 💶 Geld <small id="sGeld"></small></button>
+    <button class="tbtn diag" data-topic="diag">B 📊 Diagramme <small id="sDiag"></small></button>
+    <div class="total"><span>Gesamt: <span class="big" id="sTotal">0</span> ⭐</span><span class="err">❌ Fehler: <span id="sErr">0</span></span></div>
+  </div>
+  <div class="prog"><div id="progBar"></div></div>
+</header>
+<main id="app"></main>
+
+<div id="modal">
+  <div class="mbox">
+    <h2>💾 Mein Fortschritt</h2>
+    <div class="mrow" id="whoami"></div>
+    <div class="mrow"><span class="cstat big" id="cloudStatus2"></span></div>
+    <div class="note">Dein Fortschritt wird <b>automatisch</b> im Internet gespeichert. Du kannst auf jedem iPad weitermachen: einfach anmelden.<br><span style="color:#4b5563">(automatisch = automatically · anmelden = log in)</span></div>
+    <hr style="margin:16px 0;border:0;border-top:1px solid var(--line)">
+    <h3 style="margin:.2em 0">📸 Ergebnis als Bild</h3>
+    <div class="mrow"><button class="btn sec" id="makeImg">Bild erstellen</button><a class="btn" id="dlLink" style="text-decoration:none;display:none">⬇️ Bild herunterladen</a></div>
+    <div class="note">Oder: lange auf das Bild drücken → „In Fotos sichern“, oder Screenshot.</div>
+    <img id="certImg" alt="Dein Sterne-Ergebnis" style="display:none">
+    <hr style="margin:16px 0;border:0;border-top:1px solid var(--line)">
+    <div class="mrow"><button class="btn" id="closeModal">⬅️ Zurück zu den Aufgaben</button><button class="btn sec" id="logoutBtn">🚪 Abmelden</button><span class="note" id="logoutNote"></span></div>
+    <div class="note">Am Ende der Stunde: <b>🚪 Abmelden</b>. Dann kann das nächste Kind das iPad benutzen. <span style="color:#4b5563">(abmelden = log out)</span></div>
+    <details class="note" style="margin-top:14px"><summary>Ohne Internet? Als Datei speichern (Notfall)</summary>
+      <div class="mrow"><label>Dein Name: <input id="nameIn" placeholder="Vorname Nachname"></label></div>
+      <div class="mrow"><button class="btn sec" id="saveFile">💾 Als Datei speichern</button><button class="btn sec" id="loadBtn">📂 Datei laden</button><span class="note" id="saveNote"></span></div>
+    </details>
+  </div>
+</div>
+<input type="file" id="fileIn" style="display:none">
+
+<script>
+/* ================= Hilfsfunktionen ================= */
+const $=s=>document.querySelector(s);
+const fmtNum=(v,unit)=>{
+  if(unit==='€') return v.toFixed(2).replace('.',',');
+  let s=(Math.round(v*1000)/1000).toString();
+  return s.replace('.',',');
+};
+function parseNum(raw){
+  if(raw==null) return NaN;
+  let s=String(raw).trim().toLowerCase().replace(/\s/g,'').replace(/€/g,'');
+  s=s.replace(/(ct|cent|mm|cm|km\/h|km|kg|mio\.?|jahre|tage|lieder|monate|stimmen|personen|m|l)$/,'');
+  s=s.replace(/,-$/,'');
+  if(/^-?\d+(,\d+)?$/.test(s)) return parseFloat(s.replace(',','.'));
+  if(/^-?\d+(\.\d+)?$/.test(s)) return parseFloat(s);
+  if(/^-?,\d+$/.test(s)) return parseFloat('0'+s.replace(',','.'));
+  return NaN;
+}
+const N=(ans,unit,o={})=>Object.assign({t:'num',ans,unit},o);
+const SEL=(opts,ans,o={})=>Object.assign({t:'sel',opts,ans},o);
+const E=n=>N(n,'€');
+
+/* ================= SVG-Diagramme ================= */
+const PAL=['#8bc34a','#1ea5d6','#c9ae8c','#f5c518','#7fa7bf','#c27bb0','#ec5b5b','#f6a345'];
+function chart(o){
+  const W=o.w||560,H=o.h||300,hz=o.orient==='h';
+  const ml=hz?(o.ml||110):(o.ml||56),mr=22,mt=o.title?36:18,mb=hz?42:44;
+  const pw=W-ml-mr,ph=H-mt-mb,min=o.min||0,max=o.max;
+  const ser=Array.isArray(o.values[0])?o.values:[o.values];
+  const P=v=>hz?ml+(v-min)/(max-min)*pw:mt+ph-(v-min)/(max-min)*ph;
+  const fmt=o.fmt||(v=>String(v));
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13">`;
+  s+=`<rect width="${W}" height="${H}" fill="#fff"/>`;
+  if(o.title) s+=`<text x="${W/2}" y="20" text-anchor="middle" font-weight="700" font-size="14">${o.title}</text>`;
+  if(o.minor) for(let v=min;v<=max+1e-9;v+=o.minor){const p=P(v);s+=hz?`<line x1="${p}" y1="${mt}" x2="${p}" y2="${mt+ph}" stroke="#eee"/>`:`<line x1="${ml}" y1="${p}" x2="${ml+pw}" y2="${p}" stroke="#eee"/>`;}
+  for(let v=min;v<=max+1e-9;v+=o.tick){const p=P(v),r=Math.round(v*100)/100;
+    if(hz){s+=`<line x1="${p}" y1="${mt}" x2="${p}" y2="${mt+ph}" stroke="#ccc"/><text x="${p}" y="${mt+ph+18}" text-anchor="middle">${fmt(r)}</text>`;}
+    else{s+=`<line x1="${ml}" y1="${p}" x2="${ml+pw}" y2="${p}" stroke="#ccc"/><text x="${ml-6}" y="${p+4}" text-anchor="end">${fmt(r)}</text>`;}
+  }
+  const n=o.labels.length,band=(hz?ph:pw)/n,k=ser.length,bw=band*(k>1?0.7:0.6)/k;
+  o.labels.forEach((lab,i)=>{
+    ser.forEach((sv,j)=>{
+      const v=sv[i],c=k>1?o.colors[j]:(o.colors?o.colors[i%o.colors.length]:'#4aa3df');
+      if(hz){const y=mt+band*i+band*(k>1?.15:.2)+j*bw;s+=`<rect x="${ml}" y="${y}" width="${Math.max(0,P(v)-ml)}" height="${bw}" fill="${c}"/>`;}
+      else{const x=ml+band*i+band*(k>1?.15:.2)+j*bw;s+=`<rect x="${x}" y="${P(v)}" width="${bw}" height="${Math.max(0,mt+ph-P(v))}" fill="${c}"/>`;}
+    });
+    if(hz) s+=`<text x="${ml-8}" y="${mt+band*i+band/2+4}" text-anchor="end">${lab}</text>`;
+    else s+=`<text x="${ml+band*i+band/2}" y="${mt+ph+18}" text-anchor="middle">${lab}</text>`;
+  });
+  s+=`<line x1="${ml}" y1="${mt-6}" x2="${ml}" y2="${mt+ph}" stroke="#333" stroke-width="1.5"/><line x1="${ml}" y1="${mt+ph}" x2="${ml+pw+8}" y2="${mt+ph}" stroke="#333" stroke-width="1.5"/>`;
+  if(o.axis){ if(hz) s+=`<text x="${ml+pw}" y="${mt+ph+36}" text-anchor="end" font-style="italic">${o.axis}</text>`;
+    else s+=`<text x="${ml+4}" y="${mt-8}" font-style="italic">${o.axis}</text>`;}
+  if(o.legend){o.legend.forEach((l,j)=>{s+=`<rect x="${W-170}" y="${mt+j*18}" width="12" height="12" fill="${o.colors[j]}"/><text x="${W-152}" y="${mt+10+j*18}">${l}</text>`;});}
+  return s+'</svg>';
+}
+function person(x,y,c){return `<g fill="${c}"><circle cx="${x}" cy="${y+5}" r="5"/><path d="M${x-7} ${y+12} q0 -2 2 -2 h10 q2 0 2 2 v11 h-3 v9 h-8 v-9 h-3z"/></g>`;}
+function pictogram(rows,unitText){
+  const W=600,rh=40,ml=130,H=rows.length*rh+20;
+  let s=`<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="14"><rect width="${W}" height="${H}" fill="#fff"/>`;
+  rows.forEach((r,i)=>{const y=10+i*rh;
+    s+=`<text x="${ml-10}" y="${y+22}" text-anchor="end">${r[0]}</text>`;
+    for(let k=0;k<r[1];k++) s+=person(ml+12+k*24,y+2,r[2]);
+  });
+  s+=`<line x1="${ml}" y1="4" x2="${ml}" y2="${H-4}" stroke="#333" stroke-width="1.5"/>`;
+  s+=person(W-120,8,'#888')+`<text x="${W-108}" y="26">= ${unitText}</text>`;
+  return s+'</svg>';
+}
+function coinsSVG(){
+  const c=[['2 €',34,'#d9c27a','#bdbdbd'],['1 €',31,'#bdbdbd','#d9c27a'],['50 ct',30,'#e5c45a'],['20 ct',27,'#e5c45a'],['10 ct',24,'#e5c45a'],['5 ct',25,'#c8743e'],['2 ct',22,'#c8743e'],['1 ct',19,'#c8743e']];
+  let x=10,s='';
+  c.forEach(k=>{const r=k[1];x+=r;
+    s+=`<circle cx="${x}" cy="44" r="${r}" fill="${k[3]||k[2]}" stroke="#7a6a3a"/>`;
+    if(k[3]) s+=`<circle cx="${x}" cy="44" r="${r*0.68}" fill="${k[2]}"/>`;
+    s+=`<text x="${x}" y="49" text-anchor="middle" font-weight="700" font-size="13">${k[0]}</text>`;x+=r+8;});
+  return `<svg viewBox="0 0 ${x+4} 90" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" style="max-width:560px">${s}</svg>`;
+}
+function signpost(){
+  const L=[['AUCKLAND','1073 km',1],['VANCOUVER','12404 km',1],['NEW YORK','15089 km',1],['BANGKOK','9427 km',0]];
+  let s=`<svg viewBox="0 0 420 260" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" style="max-width:420px"><rect width="420" height="260" rx="12" fill="#cfe3f3"/><path d="M0 220 L80 170 L150 200 L240 150 L330 195 L420 165 V260 H0Z" fill="#7c8a6a"/><rect x="200" y="20" width="16" height="240" fill="#eee" stroke="#999"/>`;
+  L.forEach((l,i)=>{const y=34+i*48;
+    if(l[2]) s+=`<path d="M200 ${y} H40 L20 ${y+16} L40 ${y+32} H200Z" fill="#222"/><text x="115" y="${y+21}" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">${l[1]} ${l[0]}</text>`;
+    else s+=`<path d="M216 ${y} H380 L400 ${y+16} L380 ${y+32} H216Z" fill="#222"/><text x="305" y="${y+21}" fill="#fff" text-anchor="middle" font-size="14" font-weight="700">${l[0]} ${l[1]}</text>`;
+  });
+  return s+`<text x="410" y="252" text-anchor="end" font-size="11" fill="#fff">Queenstown (Neuseeland)</text></svg>`;
+}
+const table=(head,rows)=>`<table class="t">${head?'<tr>'+head.map(h=>`<th>${h}</th>`).join('')+'</tr>':''}${rows.map(r=>'<tr>'+r.map((c,i)=>`<td${i>0?' class="n"':''}>${c}</td>`).join('')+'</tr>').join('')}</table>`;
+const eur=v=>v.toFixed(2).replace('.',',');
+
+/* ================= AUFGABEN: GELD (Buch S. 53–55) ================= */
+const GELD=[
+ {id:'g0',lvl:1,nr:'B1',title:'Beispiel 1: Mit Geld rechnen',
+  text:'<b>1 € = 100 ct</b> (Euro und Cent). Beispiel: 2,99 € = 2 € 99 ct = 299 ct.',
+  gloss:'zurück = back (change) · Schein = banknote · einkaufen = to shop',
+  items:[
+   {q:'Wie viel Cent sind 70,66 €?',f:[N(7066,'ct')],hint:'1 € = 100 ct. Das Komma fällt weg.'},
+   {q:'Berechne: 3,40 € + 99 ct',f:[E(4.39)],hint:'Rechne in Cent: 340 ct + 99 ct.'},
+   {q:'Hannah kauft für 3,09 € ein. Sie zahlt mit einem 5-€-Schein. Wie viel Geld bekommt sie zurück?',f:[E(1.91)],hint:'500 ct − 309 ct = ?'}
+  ]},
+ {id:'g1',lvl:1,nr:'1',title:'Schreibweisen',
+  text:'Für 9,09 € gibt es auch die Schreibweisen <b>9 € 9 ct</b> und <b>909 ct</b>. Schreibe die beiden anderen Schreibweisen.',
+  gloss:'Schreibweise = way of writing',
+  items:[
+   ['1,99 €',[N(1,'€',{pre:'='}),N(99,'ct'),N(199,'ct',{pre:'='})]],
+   ['10,12 €',[N(10,'€',{pre:'='}),N(12,'ct'),N(1012,'ct',{pre:'='})]],
+   ['11,01 €',[N(11,'€',{pre:'='}),N(1,'ct'),N(1101,'ct',{pre:'='})]],
+   ['3 €',[N(3,'€',{pre:'='}),N(0,'ct'),N(300,'ct',{pre:'='})]],
+   ['5 € 10 ct',[N(5.10,'€',{pre:'='}),N(510,'ct',{pre:'='})]],
+   ['100 € 43 ct',[N(100.43,'€',{pre:'='}),N(10043,'ct',{pre:'='})]],
+   ['2 € 1 ct',[N(2.01,'€',{pre:'='}),N(201,'ct',{pre:'='})]],
+   ['7 €',[N(7,'€',{pre:'='}),N(0,'ct'),N(700,'ct',{pre:'='})]],
+   ['150 ct',[N(1.50,'€',{pre:'='}),N(1,'€',{pre:'='}),N(50,'ct')]],
+   ['1053 ct',[N(10.53,'€',{pre:'='}),N(10,'€',{pre:'='}),N(53,'ct')]],
+   ['10169 ct',[N(101.69,'€',{pre:'='}),N(101,'€',{pre:'='}),N(69,'ct')]],
+   ['1000 ct',[N(10,'€',{pre:'='}),N(10,'€',{pre:'='}),N(0,'ct')]]
+  ].map(a=>({q:'<b>'+a[0]+'</b>',f:a[1]}))},
+ {id:'g2',lvl:1,nr:'2',title:'Plus und Minus',
+  text:'Berechne. Schreibe das Ergebnis in € (mit Komma).',
+  gloss:'berechne = calculate · Ergebnis = result',
+  items:[['123 ct + 65 ct',1.88],['2,65 € + 1,35 €',4],['530 ct + 7,45 €',12.75],['46,03 € + 8,99 €',55.02],['8,03 € − 5,70 €',2.33],['6,45 € − 213 ct',4.32],['8,07 € + 10,13 €',18.20],['99 ct + 3,98 €',4.97],['297 € − 29,70 €',267.30],['88,20 € + 430 ct',92.50],['13,45 € + 13,65 €',27.10],['88 ct + 44 ct',1.32]]
+   .map(a=>({q:a[0]+' =',f:[E(a[1])],hint:'Tipp: Schreibe zuerst alles in ct oder alles in €.'}))},
+ {id:'g3',lvl:1,nr:'3',title:'Mal und Geteilt',
+  text:'Berechne. Schreibe das Ergebnis in € (mit Komma).',
+  gloss:'mal = times · geteilt durch = divided by',
+  items:[['10 · 60 ct',6],['2,40 € · 3',7.20],['88 ct · 5',4.40],['3 · 10,10 €',30.30],['250 ct : 5',0.50],['9,00 € : 5',1.80],['13,50 € : 3',4.50],['16,40 € : 4',4.10],['3 · 3,50 €',10.50],['5 · 59 ct',2.95],['7,70 € : 10',0.77],['2,97 € : 3',0.99]]
+   .map(a=>({q:a[0]+' =',f:[E(a[1])],hint:'Tipp: Rechne in Cent. Dann schreibe das Ergebnis in €.'}))},
+ {id:'g4',lvl:1,nr:'4',title:'Gleicher Geldbetrag',
+  text:'Auf welchen Kärtchen steht der gleiche Geldbetrag?',
+  gloss:'Kärtchen = little card · gleich = same · Betrag = amount',
+  fig:()=>{const C=[['88 ct + 2,56 €','A','#e53935'],['6 · 89 ct','B','#1e88e5'],['4,50 € : 3','C','#fb8c00'],['6,88 € − 344 ct','D','#43a047'],['2,67 € · 2','E','#78909c'],['3 · 50 ct','F','#8bc34a'],['5,20 € − 176 ct','G','#ab47bc'],['10 € − 4,66 €','H','#26a6d1']];
+    return '<div class="cards">'+C.map(c=>`<span class="card">${c[0]} <span class="cl" style="background:${c[2]}">${c[1]}</span></span>`).join('')+'</div>';},
+  items:[
+   {q:'Berechne jedes Kärtchen (in €).',grid:true,f:[N(3.44,'€',{pre:'A:'}),N(5.34,'€',{pre:'B:'}),N(1.50,'€',{pre:'C:'}),N(3.44,'€',{pre:'D:'}),N(5.34,'€',{pre:'E:'}),N(1.50,'€',{pre:'F:'}),N(3.44,'€',{pre:'G:'}),N(5.34,'€',{pre:'H:'})]},
+   {q:'Welche Kärtchen gehören zusammen?',f:[
+     SEL(['?','A, B, C','A, D, G','B, E, H','C, F','D, E, F'],'C, F',{pre:'1,50 €:'}),
+     SEL(['?','A, B, C','A, D, G','B, E, H','C, F','D, E, F'],'A, D, G',{pre:'3,44 €:'}),
+     SEL(['?','A, B, C','A, D, G','B, E, H','C, F','D, E, F'],'B, E, H',{pre:'5,34 €:'})]}
+  ]},
+ {id:'g5',lvl:1,nr:'5',title:'Wie viel fehlt?',
+  gloss:'fehlen = to be missing · gespart = saved · Spende = donation',
+  items:[
+   {q:'Fernando hat bereits 15 € 20 ct gespart. Wie viel Euro fehlen ihm noch bis 20 €?',f:[E(4.80)]},
+   {q:'Elsa muss beim Bäcker 3,40 € bezahlen. Sie gibt der Verkäuferin einen 10-€-Schein. Wie viel Geld bekommt sie zurück?',f:[E(6.60)]},
+   {q:'Die Klasse 5 hat 478,22 € für eine Spendenaktion gesammelt. Wie viel Geld fehlt noch bis 500 €?',f:[E(21.78)]}
+  ]},
+ {id:'g6',lvl:1,nr:'6',title:'Einkaufen',
+  gloss:'Kugel Eis = scoop of ice cream · Sahne = cream · Bildschirm = screen · Drucker = printer',
+  items:[
+   {q:'Michael kauft 3 Kugeln Eis mit Sahne. Eine Kugel kostet 1,10 €, die Sahne 80 ct. Wie viel kostet das Eis?',f:[E(4.10)]},
+   {q:'Nicole kauft eine Butterbrezel für 80 ct, eine Flasche Sprudel für 39 ct und einen Apfel für 32 ct. Sie bezahlt mit einem 5-€-Schein. Wie viel Geld bekommt sie zurück?',f:[E(3.49)],hint:'Zuerst: Was kostet alles zusammen?'},
+   {q:'Frau Weber kauft einen Computer für 399 €, einen Bildschirm für 259,90 € und einen Drucker für 100 €. Sie zahlt mit einem 500-€-Schein und drei 100-€-Scheinen. Wie viel Geld bekommt sie zurück?',
+    f:[N(758.90,'€',{pre:'Alles zusammen:'}),N(800,'€',{pre:'Sie gibt:'}),N(41.10,'€',{pre:'zurück:'})]}
+  ]},
+ {id:'g7',lvl:1,nr:'7',title:'Münzen',
+  gloss:'Münze = coin · Satz = set · ergänzen = to complete',
+  fig:()=>coinsSVG(),
+  items:[
+   {q:'Wie viel Euro ist ein kompletter Satz unserer Münzen wert?',f:[E(3.88)],hint:'2 € + 1 € + 50 ct + 20 ct + 10 ct + 5 ct + 2 ct + 1 ct'},
+   {q:'Wie viel Euro fehlen noch bis 5 €? Dieser Betrag soll mit 2-Cent-Münzen ergänzt werden. Wie viele werden davon benötigt?',
+    f:[N(1.12,'€',{pre:'Es fehlen:'}),N(56,'Münzen',{pre:'Anzahl 2-ct-Münzen:'})]}
+  ]},
+ {id:'g8',lvl:1,nr:'8',title:'Lieder und Kino',
+  gloss:'Lied = song · je = each · Tüte = bag',
+  items:[
+   {q:'Lewis hat von seiner Oma 5 € bekommen. Wie viele Lieder zu 79 ct kann er sich damit auf seinen MP3-Player laden?',f:[N(6,'Lieder')],hint:'6 · 79 ct = ? ct. 7 · 79 ct = ? ct. Was passt in 500 ct?'},
+   {q:'Sebastian und Anne zahlen für ihre Kinokarte je 4,50 €. Im Kino kaufen sie noch gemeinsam eine Tüte Popcorn für 2,50 € und jeder eine Cola für 2,30 €. Wie viel kostet sie der Kinobesuch zusammen?',f:[E(16.10)],hint:'2 Karten + 1 Popcorn + 2 Cola'}
+  ]},
+ {id:'gB2',lvl:2,nr:'B2',title:'Beispiel 2: Schulsachen kaufen',
+  text:'Karsten bekommt von seiner Mutter <b>20 €</b> für Schulsachen. Vom Rest darf er sich ein Eis kaufen. Wie viel Geld ist das?',
+  gloss:'Schulsachen = school supplies · Rest = what is left',
+  fig:()=>'<div class="figrow"><div><b>Einkaufsliste</b><br>– 3 Schulhefte<br>– 2 Bleistifte<br>– Filzstifte<br>– 1 Geodreieck<br>– 1 Zirkel</div><div><b>Preisliste</b>'+table(null,[['Schulheft','90 ct'],['Bleistift','75 ct'],['Filzstifte','4,80 €'],['Geodreieck','1,50 €'],['Zirkel','8,00 €']])+'</div></div>',
+  items:[
+   {q:'Was kosten die Hefte und Bleistifte?',f:[N(2.70,'€',{pre:'3 Schulhefte:'}),N(1.50,'€',{pre:'2 Bleistifte:'})]},
+   {q:'Wie viel kostet alles zusammen? Wie viel Geld bleibt für das Eis?',f:[N(18.50,'€',{pre:'Alles zusammen:'}),N(1.50,'€',{pre:'Rest:'})]}
+  ]},
+ {id:'g9',lvl:2,nr:'9',title:'Teste dich: Rechnen',
+  text:'Berechne. Gib das Ergebnis in Kommaschreibweise an.',
+  items:[['2,55 € + 81 ct',3.36],['3,45 € + 1,22 €',4.67],['3 · 5,40 €',16.20],['9,92 € : 8',1.24]].map(a=>({q:a[0]+' =',f:[E(a[1])]}))},
+ {id:'g10',lvl:2,nr:'10',title:'Teste dich: Bäcker und Laden',
+  gloss:'Brot = bread · Butter = butter · Brezel = pretzel',
+  items:[
+   {q:'Leni kauft Brot für 2,90 €, Butter für 1,80 € und eine Flasche Milch für 1,50 €. Sie bezahlt mit einem 10-€-Schein. Wie viel Euro bekommt sie zurück?',f:[E(3.80)]},
+   {q:'Paul hat beim Bäcker für 5 Brezeln 2,95 € bezahlt. Wie viel kostet eine Brezel?',f:[E(0.59)]}
+  ]},
+ {id:'g11',lvl:3,nr:'11',title:'Birgits Sparbuch',
+  text:'Birgit bekommt 50 € geschenkt. Sie kauft davon Farbstifte für 5,90 €, ein Buch für 8 €, eine CD für 12 € 50 ct und 3 Kugeln Eis zu je 90 ct. Den Rest bringt sie auf die Bank. Davor betrug der Kontostand ihres Sparbuchs 112,51 €. Berechne, wie hoch Birgits neues Sparbuchguthaben ist.',
+  gloss:'Sparbuch = savings book · Kontostand / Guthaben = balance',
+  items:[
+   {q:'Wie viel gibt Birgit aus?',f:[N(29.10,'€',{pre:'Ausgaben:'})]},
+   {q:'Wie viel Geld bringt sie auf die Bank?',f:[N(20.90,'€',{pre:'Rest:'})]},
+   {q:'Wie hoch ist das neue Guthaben?',f:[N(133.41,'€',{pre:'Neues Guthaben:'})]}
+  ]},
+ {id:'g12',lvl:3,nr:'12',title:'Der Obsthändler',
+  text:'Ein Obsthändler kauft im Großhandel 50 kg Pfirsiche für 110 €. Für sonstige Geschäftskosten rechnet er 15 € dazu. Er verkauft das Kilo Pfirsiche für 2,99 €. Über das Wochenende verdirbt ihm leider der nicht verkaufte Rest von 10 kg. Hat sich das Geschäft mit den Pfirsichen für ihn gelohnt?',
+  gloss:'Pfirsich = peach · verderben = to go bad · sich lohnen = to be worth it · Verlust = loss',
+  items:[
+   {q:'Wie viel Geld gibt er insgesamt aus?',f:[N(125,'€',{pre:'Kosten:'})]},
+   {q:'Wie viel kg verkauft er? Wie viel Geld bekommt er dafür?',f:[N(40,'kg',{pre:'verkauft:'}),N(119.60,'€',{pre:'Einnahmen:'})]},
+   {q:'Hat es sich gelohnt? Wie groß ist der Unterschied?',f:[SEL(['?','Ja, Gewinn','Nein, Verlust'],'Nein, Verlust'),N(5.40,'€',{pre:'Unterschied:'})]}
+  ]},
+ {id:'g13',lvl:3,nr:'13',title:'Getränkemarkt und Pfand',
+  text:'Herr Wiesenthal kauft im Getränkemarkt einen Kasten Mineralwasser und einen Kasten Bier. Gleichzeitig bringt er einen Mineralwasserkasten und einen Saftkasten <b>mit Flaschen</b> und einen <b>leeren</b> Bierkasten zurück. Wie viel muss er noch bezahlen?<br><span class="note">In einem Kasten Wasser oder Saft sind 12 Flaschen, in einem Kasten Bier 20 Flaschen.</span>',
+  gloss:'Pfand = deposit · Kasten = crate · Flasche = bottle · leer = empty',
+  fig:()=>table(['Getränk','Preis','Flaschenpfand','Kastenpfand'],[['Saft','9,80 €','0,15 €','1,50 €'],['Mineralwasser','4,80 €','0,15 €','1,50 €'],['Bier','17,60 €','0,08 €','1,50 €']]),
+  items:[
+   {q:'Was kostet der Kasten Mineralwasser mit Pfand (12 Flaschen + Kasten)?',f:[E(8.10)],hint:'4,80 € + 12 · 0,15 € + 1,50 €'},
+   {q:'Was kostet der Kasten Bier mit Pfand (20 Flaschen + Kasten)?',f:[E(20.70)]},
+   {q:'Wie viel Pfand bekommt er zurück? (Wasserkasten mit Flaschen + Saftkasten mit Flaschen + leerer Bierkasten)',f:[E(8.10)]},
+   {q:'Wie viel muss er noch bezahlen?',f:[E(20.70)]}
+  ]},
+ {id:'g14',lvl:3,nr:'14',title:'Tanken',
+  gloss:'tanken = to fill up (fuel) · Tank = fuel tank · im Schnitt = on average',
+  items:[
+   {q:'1 l Diesel kostet 1,50 €. Frau Müller tankt für 91,50 €. Wie viel Liter hat sie getankt?',f:[N(61,'l')]},
+   {q:'In Frau Müllers Tank passen 70 l. Wie weit kann sie mit einer Tankfüllung fahren, wenn sie im Schnitt 6 l auf 100 km benötigt? (Runde auf ganze km.)',f:[N(1167,'km',{tol:1})],hint:'70 l : 6 l = ? Dann mal 100 km.'}
+  ]},
+ {id:'g15',lvl:3,nr:'15',title:'Teste dich: Das Fahrrad',
+  text:'Marcel möchte sich ein Fahrrad für 499 € kaufen. Er hat bereits 256 € gespart. Seine Oma schenkt ihm 50 €. Monatlich kann er 12 € sparen. Wie lang muss er warten, bis er sich das Fahrrad leisten kann?',
+  gloss:'monatlich = every month · sich leisten = to afford',
+  items:[
+   {q:'Wie viel Geld fehlt noch?',f:[N(193,'€',{pre:'Es fehlen:'})]},
+   {q:'Wie viele Monate muss er warten?',f:[N(17,'Monate')],hint:'16 · 12 € = 192 € – reicht das schon?'}
+  ]},
+ {id:'gP',lvl:4,nr:'★',title:'Polar World',
+  text:'Die Klasse 5a hat 26 Schüler und möchte mit ihrem Lehrer in die „Polar World“ gehen. Welche Karten kauft der Lehrer?',
+  gloss:'Eintritt = entrance · Einzelkarte = single ticket · billig = cheap',
+  fig:()=>table(['Eintrittspreise',''],[['Einzelkarte','3,50 €'],['Gruppe Mini (5 Personen)','15,50 €'],['Gruppe Midi (15 Personen)','45,00 €'],['Gruppe Maxi (30 Personen)','84,00 €']]),
+  items:[
+   {q:'Wie viele Personen gehen in die Polar World?',f:[N(27,'Personen')]},
+   {q:'Welche Karten sind am billigsten? Was kostet das?',f:[SEL(['?','1 · Maxi','5 · Mini + 2 Einzelkarten','1 · Midi + 2 · Mini + 2 Einzelkarten','1 · Midi + 12 Einzelkarten','27 Einzelkarten'],'1 · Midi + 2 · Mini + 2 Einzelkarten'),N(83,'€',{pre:'Preis:'})],hint:'Rechne alle Möglichkeiten aus! Maxi kostet 84 €. Gibt es etwas Billigeres?'}
+  ]},
+ {id:'g16',lvl:4,nr:'16',title:'Knobelaufgabe: Wo ist der Euro?',
+  text:'Drei Gäste zahlen jeweils 20 Euro an der Bar. Der Wirt bemerkt, dass die Getränke nur 17 Euro kosten und schickt einen Jungen mit 9 Euro zurück. Der Junge gibt jedem Gast 2 Euro, behält aber 3 Euro für sich. Nun hat jeder Gast 18 Euro gezahlt, also insgesamt wurden 54 Euro gezahlt und der Junge hat 3 Euro. Wo ist der Rest?',
+  gloss:'Gast = guest · Wirt = landlord / barkeeper · behalten = to keep',
+  items:[
+   {q:'Wie viel Geld hat der Wirt am Ende?',f:[N(51,'€')]},
+   {q:'Welche Erklärung stimmt?',ch:[
+     'Der Junge hat heimlich noch 1 € genommen.',
+     'Man darf 54 € und 3 € nicht addieren. Die 54 € sind schon 51 € (Wirt) + 3 € (Junge). Dazu 6 € zurück an die Gäste: 54 € + 6 € = 60 €. Es fehlt nichts!',
+     'Der Wirt hat sich verrechnet: Die Getränke kosten 18 €.',
+     'Ein Euro ist wirklich verschwunden.'],a:1}
+  ]}
+];
+
+/* ================= AUFGABEN: DIAGRAMME (Buch S. 56–59) ================= */
+const DIAG=[
+ {id:'d0',lvl:1,nr:'M',title:'Diagramm-Arten',
+  text:'Mit Diagrammen kann man Zahlen anschaulich darstellen und gut vergleichen. Es gibt <b>Säulendiagramme</b>, <b>Balkendiagramme</b> und <b>Piktogramme</b>.',
+  gloss:'Säule = column · Balken = bar · Piktogramm = pictogram',
+  fig:()=>'<div class="figrow"><div><b>①</b>'+chart({labels:['Fischer','Beck','Maier','Schultes'],values:[4932,2258,1246,5453],orient:'h',max:6000,tick:1000,colors:['#b07aa1','#a5d46a','#f7c948','#5bb3e6'],w:360,h:200,ml:70})+'</div><div><b>②</b>'+chart({labels:['Schultes','Maier','Beck','Fischer'],values:[5453,1246,2258,4932],max:6000,tick:1000,colors:['#5bb3e6','#f7c948','#a5d46a','#b07aa1'],w:360,h:220})+'</div><div><b>③</b>'+pictogram([['Fischer',5,'#b07aa1'],['Beck',2,'#a5d46a'],['Maier',1,'#f7c948'],['Schultes',5,'#5bb3e6']],'1000')+'</div></div>',
+  items:[
+   {q:'Welches Diagramm ist ein <b>Säulendiagramm</b>? (Die Säulen gehen nach oben.)',ch:['①','②','③'],a:1},
+   {q:'Welches Diagramm ist ein <b>Balkendiagramm</b>? (Die Balken gehen nach rechts.)',ch:['①','②','③'],a:0},
+   {q:'Welches Diagramm ist ein <b>Piktogramm</b>? (Eine Figur steht für eine Anzahl.)',ch:['①','②','③'],a:2},
+   {q:'Was muss man <b>vor</b> dem Zeichnen eines Säulen- oder Balkendiagramms machen?',ch:['Die Farben aussuchen.','Die Zahlen in Längen umrechnen. Die größte Zahl bestimmt den Platz.','Die Zahlen der Größe nach ordnen.'],a:1}
+  ]},
+ {id:'dB1',lvl:1,nr:'B1',title:'Beispiel: Bürgermeisterwahl',
+  text:'Im Diagramm entsprechen <b>1000 Stimmen 1 cm</b>, also <b>100 Stimmen 1 mm</b>. Runde deshalb die Stimmen zuerst auf 100. Dann berechne die Länge in mm.',
+  gloss:'Stimme = vote · runden = to round · entsprechen (≙) = to correspond to',
+  fig:()=>table(['Name','Stimmen'],[['Schultes','5453'],['Maier','1246'],['Beck','2258'],['Fischer','4932']]),
+  items:[['Schultes',5500,55],['Maier',1200,12],['Beck',2300,23],['Fischer',4900,49]].map(a=>({q:'<b>'+a[0]+'</b>',f:[N(a[1],'Stimmen',{pre:'gerundet:'}),N(a[2],'mm',{pre:'Länge:'})]}))
+   .concat([{q:'Wer hat die Wahl gewonnen?',ch:['Schultes','Maier','Beck','Fischer'],a:0}])},
+ {id:'dB2',lvl:1,nr:'B2',title:'Beispiel: Säulendiagramm',
+  text:'Die Tabelle zeigt die Höhen von Gebäuden in Baden-Württemberg. Runde auf <b>10 m</b>. Für <b>20 m</b> zeichnet man <b>1 cm</b>.',
+  gloss:'Höhe = height · Gebäude = building',
+  fig:()=>table(['Gebäude','Höhe'],[['Freiburger Münster','115 m'],['Stiftskirche Stuttgart','61 m'],['Ulmer Münster','161 m'],['Stuttgarter Fernsehturm','217 m']]),
+  items:[['Freiburger Münster',120,6],['Stiftskirche Stuttgart',60,3],['Ulmer Münster',160,8],['Stuttgarter Fernsehturm',220,11]].map(a=>({q:'<b>'+a[0]+'</b>',f:[N(a[1],'m',{pre:'gerundet:'}),N(a[2],'cm',{pre:'Höhe der Säule:'})]}))},
+ {id:'d1',lvl:1,nr:'1',title:'Wie alt werden Tiere?',
+  text:'Lies im Diagramm ab, wie alt die einzelnen Tierarten werden können.',
+  gloss:'ablesen = to read off · Alter = age · Jahre = years',
+  fig:()=>chart({labels:['Elefant','Karpfen','Adler','Schildkröte','Eule','Kamel','Amsel','Kaninchen'],values:[70,120,100,200,50,40,20,10],orient:'h',max:250,tick:50,minor:10,colors:PAL,axis:'Alter (in Jahren)',h:340}),
+  items:[
+   {q:'Lies ab (feine Linien: alle 10 Jahre).',grid:true,f:[N(70,'Jahre',{pre:'Elefant',tol:5}),N(120,'Jahre',{pre:'Karpfen',tol:5}),N(100,'Jahre',{pre:'Adler',tol:5}),N(200,'Jahre',{pre:'Schildkröte',tol:5})]},
+   {q:'Und diese Tiere:',grid:true,f:[N(50,'Jahre',{pre:'Eule',tol:5}),N(40,'Jahre',{pre:'Kamel',tol:5}),N(20,'Jahre',{pre:'Amsel',tol:5}),N(10,'Jahre',{pre:'Kaninchen',tol:3})]}
+  ]},
+ {id:'d2',lvl:1,nr:'2',title:'Piktogramm: Einwohner',
+  text:'Wie viele Einwohner haben die Länder? Eine Figur steht für <b>5 Millionen</b> Einwohner.',
+  gloss:'Einwohner = inhabitants · Mio. = Millionen = millions',
+  fig:()=>pictogram([['Österreich',2,'#f7c948'],['Niederlande',4,'#5bb3e6'],['Spanien',10,'#b07aa1'],['Großbritannien',12,'#f6a345'],['Frankreich',12,'#a5d46a'],['Deutschland',16,'#9fb8c8']],'5 Mio.'),
+  items:[{q:'Zähle die Figuren und rechne mal 5 Millionen.',grid:true,f:[N(10,'Mio.',{pre:'Österreich'}),N(20,'Mio.',{pre:'Niederlande'}),N(50,'Mio.',{pre:'Spanien'}),N(60,'Mio.',{pre:'Großbritannien'}),N(60,'Mio.',{pre:'Frankreich'}),N(80,'Mio.',{pre:'Deutschland'})]}]},
+ {id:'d3',lvl:1,nr:'3',title:'Flüsse',
+  gloss:'Fluss = river · ungefähr = approximately · Vorteil = advantage · Nachteil = disadvantage',
+  fig:()=>chart({labels:['Rhein','Elbe','Donau','Wolga','Loire'],values:[1250,1100,2900,3700,1000],orient:'h',max:4000,tick:1000,minor:250,colors:['#1ea5d6'],axis:'km',h:250,ml:80}),
+  items:[
+   {q:'Wie lang sind die Flüsse ungefähr? (feine Linien: alle 250 km)',grid:true,f:[N(1250,'km',{pre:'Rhein',tol:100}),N(1100,'km',{pre:'Elbe',tol:100}),N(2900,'km',{pre:'Donau',tol:100}),N(3700,'km',{pre:'Wolga',tol:100}),N(1000,'km',{pre:'Loire',tol:100})]},
+   {q:'Welchen <b>Vorteil</b> hat das Diagramm gegenüber einer Tabelle mit km-Angaben?',ch:['Man sieht die genaue Länge in km.','Man sieht sofort, welcher Fluss am längsten und welcher am kürzesten ist.','Das Diagramm braucht weniger Platz.'],a:1},
+   {q:'Welchen <b>Nachteil</b> hat das Diagramm gegenüber einer Tabelle?',ch:['Man kann die Längen nur ungefähr ablesen, nicht genau.','Man kann die Flüsse nicht vergleichen.','Man sieht nicht, welcher Fluss am längsten ist.'],a:0}
+  ]},
+ {id:'d4',lvl:1,nr:'4',title:'Klassensprecherwahl',
+  text:'Bei der Klassensprecherwahl hat jeder 2 Stimmen. Stelle die Ergebnisse in einem Säulendiagramm dar. <b>2 Stimmen ≙ 1 cm</b>.',
+  gloss:'Klassensprecher = class representative · darstellen = to show',
+  fig:()=>table(['Name','Stimmen'],[['Hannah','12'],['Moritz','16'],['Benjamin','11'],['Lena','7']]),
+  items:[
+   {q:'Wie hoch werden die Säulen?',grid:true,f:[N(6,'cm',{pre:'Hannah'}),N(8,'cm',{pre:'Moritz'}),N(5.5,'cm',{pre:'Benjamin'}),N(3.5,'cm',{pre:'Lena'})],hint:'11 Stimmen : 2 = 5,5 → 5,5 cm'},
+   {q:'Zeichne jetzt das Säulendiagramm! Ziehe die Säulen mit dem Finger oder nutze − und +.',b:{orient:'v',labels:['Hannah','Moritz','Benjamin','Lena'],targets:[6,8,5.5,3.5],max:10,step:0.5,tick:1,unit:'cm'}}
+  ]},
+ {id:'d5',lvl:1,nr:'5',title:'Seven Summits',
+  text:'Die jeweils höchsten Berge auf den 7 Kontinenten heißen „Seven Summits“. Runde auf <b>100 m</b> und zeichne ein Säulendiagramm: <b>100 m ≙ 1 mm</b>.',
+  gloss:'Berg = mountain · der höchste = the highest',
+  fig:()=>table(['Berg','Höhe'],[['Kibo (Afrika)','5895 m'],['Mount Vinson (Antarktis)','4892 m'],['Mount Everest (Asien)','8848 m'],['Carstensz-Pyramide (Australien)','4884 m'],['Mont Blanc (Europa)','4810 m'],['Mount McKinley (Nordamerika)','6195 m'],['Aconcagua (Südamerika)','6962 m']]),
+  items:[['Kibo',5900,59],['Mount Vinson',4900,49],['Mount Everest',8800,88],['Carstensz-Pyramide',4900,49],['Mont Blanc',4800,48],['Mount McKinley',6200,62],['Aconcagua',7000,70]].map(a=>({q:'<b>'+a[0]+'</b>',f:[N(a[1],'m',{pre:'gerundet:'}),N(a[2],'mm',{pre:'Säule:'})]}))
+   .concat([{q:'Zeichne das Säulendiagramm (in mm).',b:{orient:'v',labels:['Kibo','Vinson','Everest','Carstensz','M. Blanc','McKinley','Aconc.'],targets:[59,49,88,49,48,62,70],max:100,step:1,tick:10,unit:'mm'}}])},
+ {id:'d6',lvl:2,nr:'6',title:'Teste dich: Nordamerika',
+  text:'Lies aus dem Diagramm die ungefähren Einwohnerzahlen der nordamerikanischen Länder ab.',
+  gloss:'Anzahl = number',
+  fig:()=>chart({labels:['Kanada','Mexiko','USA'],values:[35,112,316],max:350,tick:50,colors:['#b9dc8f'],axis:'Anzahl (in Mio.)',w:460,h:280}),
+  items:[{q:'Einwohner (in Millionen):',grid:true,f:[N(35,'Mio.',{pre:'Kanada',tol:10}),N(112,'Mio.',{pre:'Mexiko',tol:10}),N(316,'Mio.',{pre:'USA',tol:10})]}]},
+ {id:'d7',lvl:2,nr:'7',title:'Teste dich: Der Wegweiser',
+  text:'Der Wegweiser steht in Queenstown (Neuseeland). Stelle die Entfernungen nach Auckland, Vancouver, New York und Bangkok in einem Balkendiagramm dar. Wähle für <b>100 km einen Millimeter</b>.',
+  gloss:'Wegweiser = signpost · Entfernung = distance',
+  fig:()=>signpost(),
+  items:[
+   {q:'Wie lang werden die Balken? (Runde auf ganze mm.)',grid:true,f:[N(11,'mm',{pre:'Auckland',tol:1}),N(124,'mm',{pre:'Vancouver',tol:1}),N(151,'mm',{pre:'New York',tol:1}),N(94,'mm',{pre:'Bangkok',tol:1})],hint:'1073 km : 100 = 10,73 → etwa 11 mm'},
+   {q:'Zeichne das Balkendiagramm! Ziehe die Balken oder nutze − und +.',b:{orient:'h',labels:['Auckland','Vancouver','New York','Bangkok'],targets:[11,124,151,94],max:160,step:1,tick:20,unit:'mm',tol:1}}
+  ]},
+ {id:'d8',lvl:3,nr:'8',title:'Die höchsten Gebäude',
+  text:'Veranschauliche die Höhen der sieben höchsten Gebäude der Erde in einem Säulendiagramm. Runde auf <b>10 m</b>. Wähle <b>10 m ≙ 1 mm</b>.',
+  gloss:'veranschaulichen = to illustrate · Erde = earth',
+  fig:()=>table(['Gebäude','Höhe'],[['Burj Khalifa (Dubai)','830 m'],['Tokyo Sky Tree (Tokio)','634 m'],['Shanghai Tower (Shanghai)','632 m'],['Royal Clock Tower Hotel (Mekka)','601 m'],['Canton Tower (Guangzhou)','600 m'],['CN Tower (Toronto)','553 m'],['One World Center (New York)','541 m']]),
+  items:[
+   {q:'Wie hoch werden die Säulen (in mm)?',grid:true,f:[N(83,'mm',{pre:'Burj Khalifa'}),N(63,'mm',{pre:'Sky Tree'}),N(63,'mm',{pre:'Shanghai Tower'}),N(60,'mm',{pre:'Royal Clock'}),N(60,'mm',{pre:'Canton Tower'}),N(55,'mm',{pre:'CN Tower'}),N(54,'mm',{pre:'One World'})],hint:'634 m → gerundet 630 m → 63 mm'},
+   {q:'Zeichne das Säulendiagramm.',b:{orient:'v',labels:['Burj','Sky Tr.','Shangh.','Clock','Canton','CN','1 WTC'],targets:[83,63,63,60,60,55,54],max:100,step:1,tick:10,unit:'mm'}}
+  ]},
+ {id:'d9',lvl:3,nr:'9',title:'Schnelle Tiere',
+  text:'Die Geschwindigkeiten der sieben Tiere sollen in einem Balkendiagramm veranschaulicht werden.',
+  gloss:'Geschwindigkeit = speed · Taube = pigeon · Strauß = ostrich',
+  fig:()=>table(['Tier','Geschwindigkeit'],[['Wanderfalke','320 km/h'],['Gepard','110 km/h'],['Schweinswal','90 km/h'],['Strauß','70 km/h'],['Taube','160 km/h'],['Eselspinguin','36 km/h'],['Windhund','70 km/h']]),
+  items:[
+   {q:'Leo wählt 1 cm für 10 km/h, Pia 5 mm für 10 km/h und Max 1 mm für 10 km/h. Was meinst du?',ch:[
+     'Leo ist am besten: Der Wanderfalke wird 32 cm lang.',
+     'Pia ist am besten: Der längste Balken wird 16 cm lang – das passt gut ins Heft.',
+     'Max ist am besten: Der Pinguin wird nur 3,6 mm lang.'],a:1},
+   {q:'Zeichne mit Pias Maßstab (5 mm ≙ 10 km/h). Wie lang werden die Balken?',grid:true,f:[N(160,'mm',{pre:'Wanderfalke'}),N(55,'mm',{pre:'Gepard'}),N(45,'mm',{pre:'Schweinswal'}),N(35,'mm',{pre:'Strauß'}),N(80,'mm',{pre:'Taube'}),N(18,'mm',{pre:'Eselspinguin'}),N(35,'mm',{pre:'Windhund'})],hint:'10 km/h → 5 mm, also 1 km/h → 0,5 mm. 110 km/h → 55 mm'}
+  ]},
+ {id:'d10',lvl:3,nr:'10',title:'Teste dich: Alte Bäume',
+  text:'Bäume können sehr alt werden. Zeichne zu den Altersangaben ein passendes Diagramm und gib an, wie viele Jahre einem Millimeter entsprechen.',
+  gloss:'Baum = tree · Eiche = oak · Buche = beech',
+  fig:()=>table(['Baum','Alter'],[['Eiche','1300 Jahre'],['Buche','900 Jahre'],['Ulme','500 Jahre'],['Kastanie','750 Jahre']]),
+  items:[
+   {q:'Die längste Säule (Eiche) soll <b>13 cm</b> lang sein. Wie viele Jahre entsprechen dann 1 mm?',f:[N(10,'Jahre',{pre:'1 mm ≙'})],hint:'13 cm = 130 mm. 1300 Jahre : 130 = ?'},
+   {q:'Wie lang werden die Säulen?',grid:true,f:[N(130,'mm',{pre:'Eiche'}),N(90,'mm',{pre:'Buche'}),N(50,'mm',{pre:'Ulme'}),N(75,'mm',{pre:'Kastanie'})]}
+  ]},
+ {id:'d11',lvl:4,nr:'11',title:'Energieverbrauch',
+  text:'Die Tabelle zeigt den Energieverbrauch pro Kopf für die Jahre 1990 und 2008. Im Diagramm steht die <b style="color:#1ea5d6">blaue Säule</b> für 1990 und die <b style="color:#e8574f">rote Säule</b> für 2008.',
+  gloss:'Verbrauch = consumption · pro Kopf = per person · steigen = to rise · fallen = to fall',
+  fig:()=>'<div class="figrow"><div>'+table(['Region','1990','2008'],[['USA','89021','87216'],['Europa','40240','40821'],['China','8839','18608'],['Afrika','7094','7792'],['Indien','4419','6280'],['Südamerika','11281','14421']])+'<span class="note">Kilowattstunden pro Kopf</span></div><div>'+chart({labels:['A','B','C','D'],values:[[89021,8839,7094,4419],[87216,18608,7792,6280]],max:100000,tick:50000,colors:['#1ea5d6','#e8574f'],fmt:()=>'',axis:'Energieverbrauch (in kWh)',w:380,h:260,ml:20})+'</div></div>',
+  items:[
+   {q:'Ordne den Buchstaben die richtigen Ländernamen zu.',f:['A','B','C','D'].map((l,i)=>SEL(['?','USA','Europa','China','Afrika','Indien','Südamerika'],['USA','China','Afrika','Indien'][i],{pre:l+':'})),hint:'Schau: Wo ist die rote Säule viel höher als die blaue? Welche Zahl in der Tabelle ist am größten?'},
+   {q:'Wie geht die Entwicklung bis 2020 weiter? Steigt oder fällt der Verbrauch?',f:[['USA','fällt'],['Europa','steigt'],['China','steigt'],['Afrika','steigt']].map(a=>SEL(['?','steigt','fällt'],a[1],{pre:a[0]+':'}))}
+  ]},
+ {id:'d12',lvl:4,nr:'12',title:'Der Pizzapreis',
+  text:'Beide Diagramme zeigen die Entwicklung des Preises für eine Pizza Margherita von 2012 bis 2014 <b>richtig</b>.',
+  gloss:'Preis = price · erläutern = to explain · unterscheiden = to differ',
+  fig:()=>'<div class="figrow"><div><b>Links</b>'+chart({labels:['2012','2013','2014'],values:[4.90,5.00,5.10],min:4.80,max:5.15,tick:0.05,colors:['#f6a345','#8bc34a','#1ea5d6'],fmt:v=>v.toFixed(2).replace('.',','),axis:'Preis (in €)',w:320,h:260})+'</div><div><b>Rechts</b>'+chart({labels:['2012','2013','2014'],values:[4.90,5.00,5.10],max:6,tick:1,colors:['#f6a345','#8bc34a','#1ea5d6'],fmt:v=>v.toFixed(2).replace('.',','),axis:'Preis (in €)',w:320,h:260})+'</div></div>',
+  items:[
+   {q:'Lies den Preis ab.',grid:true,f:[N(4.90,'€',{pre:'2012'}),N(5.00,'€',{pre:'2013'}),N(5.10,'€',{pre:'2014'})]},
+   {q:'Warum sehen die Diagramme so verschieden aus?',ch:['Im linken Diagramm ist die Pizza teurer.','Die Hochachse beginnt links bei 4,80 € und nicht bei 0 €. So sehen die Unterschiede viel größer aus.','Das rechte Diagramm ist falsch.'],a:1},
+   {q:'Wer könnte das <b>linke</b> Diagramm verwendet haben?',ch:['Der Pizzabäcker: Er will zeigen, dass die Pizza kaum teurer wird.','Eine Zeitung: Sie will zeigen, dass die Pizza viel teurer wird.'],a:1},
+   {q:'Wer könnte das <b>rechte</b> Diagramm verwendet haben?',ch:['Der Pizzabäcker: Er will zeigen, dass die Pizza kaum teurer wird.','Eine Zeitung: Sie will zeigen, dass die Pizza viel teurer wird.'],a:0}
+  ]},
+ {id:'d13',lvl:4,nr:'13',title:'Sommerferien',
+  text:'Die Sommerferien dauern in Deutschland 42 Tage, in Dänemark 45 Tage und in den Niederlanden 51 Tage.',
+  gloss:'Ferien = holidays · überzeugen = to convince · Ungerechtigkeit = injustice · fast gleich = almost the same',
+  fig:()=>'<div class="figrow"><div><b>Diagramm 1</b>'+chart({labels:['Deutschland','Dänemark','Niederlande'],values:[42,45,51],max:60,tick:10,colors:['#5bb3e6'],axis:'Tage',w:320,h:260})+'</div><div><b>Diagramm 2</b>'+chart({labels:['Deutschland','Dänemark','Niederlande'],values:[42,45,51],min:40,max:52,tick:2,colors:['#e8574f'],axis:'Tage',w:320,h:260})+'</div></div>',
+  items:[
+   {q:'Mit welchem Diagramm kannst du deine Lehrerin oder deinen Lehrer überzeugen, dass dies eine <b>große Ungerechtigkeit</b> ist?',ch:['Diagramm 1','Diagramm 2'],a:1},
+   {q:'Mit welchem Diagramm erklärst du, dass die Ferien in den Ländern <b>fast gleich lang</b> sind?',ch:['Diagramm 1','Diagramm 2'],a:0},
+   {q:'Was ist der Trick bei Diagramm 2?',ch:['Die Säulen sind dicker.','Die Hochachse beginnt bei 40 Tagen und nicht bei 0.','Es hat andere Zahlen.'],a:1}
+  ]}
+];
+
+const TOPICS={geld:{name:'Geld',letter:'A',icon:'💶',tasks:GELD,cls:'geld'},diag:{name:'Diagramme',letter:'B',icon:'📊',tasks:DIAG,cls:'diag'}};
+const LV={1:{name:'Stufe 1 · leicht',base:2},2:{name:'Stufe 2 · Teste dich',base:2},3:{name:'Stufe 3 · mittel',base:3},4:{name:'Stufe 4 · Profi',base:3}};
+
+/* ===== Kodierung der Fortschritts-Datei (gleich in auswertung.html) ===== */
+const K5_SECRET='GSIS·K5·Sterne·Geld+Diagramme·2026';
+const K5_MAGIC='K5STERNE1:';
+function k5hash(str){let h1=0xdeadbeef,h2=0x41c6ce57;for(let i=0;i<str.length;i++){const c=str.charCodeAt(i);h1=Math.imul(h1^c,2654435761);h2=Math.imul(h2^c,1597334677);}
+  h1=Math.imul(h1^(h1>>>16),2246822507)^Math.imul(h2^(h2>>>13),3266489909);h2=Math.imul(h2^(h2>>>16),2246822507)^Math.imul(h1^(h1>>>13),3266489909);
+  return (h2>>>0).toString(16).padStart(8,'0')+(h1>>>0).toString(16).padStart(8,'0');}
+function k5xor(bytes){const k=new TextEncoder().encode(K5_SECRET);const o=new Uint8Array(bytes.length);for(let i=0;i<bytes.length;i++)o[i]=bytes[i]^k[i%k.length]^((i*131+17)&255);return o;}
+function k5encode(obj){const d=JSON.stringify(obj);const txt=JSON.stringify({d:obj,h:k5hash(K5_SECRET+d)});
+  const b=k5xor(new TextEncoder().encode(txt));let s='';for(let i=0;i<b.length;i+=0x8000)s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));
+  return K5_MAGIC+btoa(s).replace(/(.{76})/g,'$1\n');}
+function k5decode(text){text=String(text).trim();if(!text.startsWith(K5_MAGIC))throw new Error('Keine gültige Sterne-Datei');
+  const bin=atob(text.slice(K5_MAGIC.length).replace(/\s+/g,''));const b=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);
+  let o;try{o=JSON.parse(new TextDecoder().decode(k5xor(b)));}catch(e){throw new Error('Datei ist beschädigt oder wurde verändert');}
+  const ok=o&&o.d&&o.h===k5hash(K5_SECRET+JSON.stringify(o.d));return {data:o.d,valid:!!ok};}
+
+/* ================= ☁️ Online speichern (Google Sheets) =================
+   Gleicher Baustein für alle Übungsseiten. Die Seite muss liefern:
+   app, titel, getState(), setState(st|null), getSummary(), onLogin(info)
+   Server-Adresse: Link-Parameter ?s=<ID>  (oder STANDARD_ID unten eintragen).
+   Ohne Server-ID arbeitet die Seite wie früher nur auf dem Gerät.        */
+const Cloud=(function(){
+  const STANDARD_ID='';           // optional: ID aus der Web-App-URL …/macros/s/<ID>/exec
+  const LOGIN_KEY='fs-login';
+  const TXT={ok:'☁️ Gespeichert',busy:'⏳ Speichert …',off:'⚠️ Offline – wird später gespeichert',lokal:'💾 Nur auf diesem Gerät'};
+  const ERR={login:'Benutzername oder PIN ist falsch. Versuche es noch einmal.',
+    gesperrt:'Zu viele falsche Versuche. Warte 10 Minuten oder frag deine Lehrerin / deinen Lehrer.',
+    klasse:'Diese Seite ist für deine Klasse nicht freigeschaltet. Frag deine Lehrerin / deinen Lehrer.',
+    netz:'Keine Verbindung zum Internet. Prüfe das WLAN und versuche es noch einmal.',
+    server:'Der Server antwortet nicht richtig. Versuche es gleich noch einmal.'};
+  let C=null,login=null,server='',dirty=false,timer=null,sending=null,lastSent='',lastSendAt=0,suppress=false,status='';
+  const qs=new URLSearchParams(location.search);
+  const idOk=s=>/^[A-Za-z0-9_-]{20,}$/.test(s||'');
+  const lsGet=k=>{try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}};
+  const lsSet=(k,v)=>{try{v==null?localStorage.removeItem(k):localStorage.setItem(k,JSON.stringify(v));}catch(e){}};
+  const metaKey=()=>'fs-meta-'+C.app;
+  const meta=()=>lsGet(metaKey())||{};
+  const pageLink=()=>location.origin+location.pathname;
+
+  function setStatus(k){status=k;['cloudStatus','cloudStatus2'].forEach(id=>{const e=document.getElementById(id);if(e){e.textContent=TXT[k]||'';e.className='cstat'+(id==='cloudStatus2'?' big ':' ')+k;}});}
+  async function call(s,body,keep){
+    const txt=JSON.stringify(body);
+    const r=await fetch('https://script.google.com/macros/s/'+s+'/exec',{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:txt,keepalive:!!keep&&txt.length<60000,redirect:'follow'});
+    if(!r.ok) throw new Error('HTTP '+r.status);
+    return r.json();
+  }
+  const base=()=>({u:login.u,p:login.p,app:C.app,titel:C.titel,link:pageLink()});
+
+  /* ---- Anmelde-Fenster ---- */
+  function showLogin(s,u,msg){
+    let ov=document.getElementById('fsLogin');if(ov)ov.remove();
+    ov=document.createElement('div');ov.id='fsLogin';ov.className='fs-ov';
+    ov.innerHTML=`<form class="fs-box" autocomplete="on"><h2>👋 Anmelden</h2>
+      <div class="note">${C.titel}</div>
+      <label for="fsU">Benutzername <span class="note">(user name)</span></label>
+      <input id="fsU" autocapitalize="none" autocorrect="off" spellcheck="false" autocomplete="username" placeholder="z. B. 5a-07">
+      <label for="fsP">PIN <span class="note">(secret number)</span></label>
+      <input id="fsP" type="password" inputmode="numeric" autocomplete="current-password" placeholder="••••">
+      <button class="go" type="submit">Los geht's ▶</button><div class="fs-msg" id="fsMsg"></div></form>`;
+    document.body.appendChild(ov);
+    const uI=ov.querySelector('#fsU'),pI=ov.querySelector('#fsP'),m=ov.querySelector('#fsMsg'),b=ov.querySelector('.go');
+    const say=(cls,t)=>{m.className='fs-msg '+cls;m.textContent=t;};
+    if(u)uI.value=u;if(msg)say('bad',msg);
+    setTimeout(()=>(u?pI:uI).focus(),50);
+    ov.querySelector('form').onsubmit=async e=>{e.preventDefault();
+      const cu=uI.value.trim().toLowerCase(),cp=pI.value.trim();
+      if(!cu||!cp){say('bad','Bitte Benutzername und PIN eingeben.');return;}
+      b.disabled=true;say('info','⏳ Einen Moment …');
+      try{const r=await call(s,{action:'login',u:cu,p:cp,app:C.app,titel:C.titel,link:pageLink()});
+        if(!r.ok){say('bad',ERR[r.err]||ERR.server);b.disabled=false;pI.value='';pI.focus();return;}
+        login={u:cu,p:cp,s,name:r.name||'',klasse:r.klasse||''};lsSet(LOGIN_KEY,login);
+        ov.remove();applyServer(r.data);C.onLogin(login);
+      }catch(err){say('bad',ERR.netz);b.disabled=false;}
+    };
+  }
+
+  /* ---- Abgleich Gerät ↔ Server: der neuere Stand gewinnt ---- */
+  function applyServer(d){
+    const m=meta();
+    let localT=m.t||0;
+    if(m.owner&&m.owner!==login.u){suppress=true;C.setState(null);suppress=false;localT=0;}  // Stand eines anderen Kindes vom Gerät entfernen
+    if(d&&d.state&&(d.t||0)>=localT){
+      suppress=true;C.setState(d.state);suppress=false;
+      lsSet(metaKey(),{owner:login.u,t:d.t||0});lastSent=JSON.stringify(C.getState());dirty=false;setStatus('ok');
+    }else{
+      lsSet(metaKey(),{owner:login.u,t:localT});
+      if(localT>0||(!m.owner&&hasLocal())){dirty=true;send();}else setStatus('ok');
+    }
+  }
+  const hasLocal=()=>{const st=C.getState();return st&&st.items&&Object.keys(st.items).length>0;};
+
+  function changed(){
+    if(suppress||!login)return;
+    const js=JSON.stringify(C.getState());if(js===lastSent)return;
+    lsSet(metaKey(),{owner:login.u,t:Date.now()});dirty=true;
+    if(status!=='off')setStatus('busy');schedule();
+  }
+  function schedule(){if(timer)return;const wait=Math.max(3000,8000-(Date.now()-lastSendAt));timer=setTimeout(()=>{timer=null;send();},wait);}
+  function send(keep){
+    if(!login||!dirty)return Promise.resolve(true);
+    if(sending)return sending;
+    const st=C.getState(),js=JSON.stringify(st);
+    if(js===lastSent){dirty=false;setStatus('ok');return Promise.resolve(true);}
+    setStatus('busy');
+    sending=call(login.s,Object.assign(base(),{action:'save',t:meta().t||Date.now(),state:st,sum:C.getSummary()}),keep)
+      .then(r=>{if(r.ok){lastSent=js;dirty=JSON.stringify(C.getState())!==js;setStatus(dirty?'busy':'ok');return !dirty;}
+        if(r.err==='login'||r.err==='klasse'||r.err==='gesperrt'){forceLogout(ERR[r.err]);return false;}
+        setStatus('off');return false;})
+      .catch(()=>{setStatus('off');return false;})
+      .finally(()=>{sending=null;lastSendAt=Date.now();if(dirty&&login)schedule();});
+    return sending;
+  }
+  function flush(){if(dirty&&login){clearTimeout(timer);timer=null;send(true);}}
+  function forceLogout(msg){const s=login.s,u=login.u;login=null;lsSet(LOGIN_KEY,null);setStatus('');showLogin(s,u,msg);}
+
+  return {
+    init(opts){C=opts;
+      window.addEventListener('online',()=>{if(dirty)send();});
+      document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='hidden')flush();});
+      window.addEventListener('pagehide',flush);
+      setInterval(()=>{if(dirty&&!sending)send();},30000);
+      const sP=qs.get('s'),uP=(qs.get('u')||'').trim().toLowerCase();
+      login=lsGet(LOGIN_KEY);
+      const s=idOk(sP)?sP:(login&&idOk(login.s)?login.s:(idOk(STANDARD_ID)?STANDARD_ID:''));
+      if(!s){login=null;setStatus('lokal');return;}
+      server=s;
+      if(login&&(login.s!==s||(uP&&uP!==login.u))){login=null;lsSet(LOGIN_KEY,null);}
+      if(!login){showLogin(s,uP);return;}
+      C.onLogin(login);setStatus('busy');
+      call(s,Object.assign(base(),{action:'load'}))
+        .then(r=>{if(r.ok)applyServer(r.data);else if(r.err==='login'||r.err==='klasse'||r.err==='gesperrt')forceLogout(ERR[r.err]);else setStatus('off');})
+        .catch(()=>setStatus('off'));
+    },
+    changed,
+    now(){if(!login)return Promise.resolve(false);if(!dirty&&status==='ok')return Promise.resolve(true);dirty=true;return send();},
+    active:()=>!!login,
+    configured:()=>!!server,
+    user:()=>login,
+    /* Abmelden. Liefert false, wenn noch nicht alles gespeichert ist (dann force=true zum Erzwingen). */
+    async logout(force){
+      if(!login)return true;
+      if(dirty){await send();if(dirty&&!force)return false;}
+      const s=login.s;login=null;lsSet(LOGIN_KEY,null);lsSet(metaKey(),null);lastSent='';dirty=false;
+      setStatus('');suppress=true;C.setState(null);suppress=false;showLogin(s,'');return true;
+    }
+  };
+})();
+
+/* ================= Zustand ================= */
+const APP_ID='k5-geld-diagramme';
+const KEY='gsis-k5-geld-diagramme-v1';
+let S={items:{},view:'home',cur:{geld:0,diag:0},name:''};
+try{const r=localStorage.getItem(KEY);if(r)S=Object.assign(S,JSON.parse(r));}catch(e){}
+function persistLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+function persist(){persistLocal();Cloud.changed();}
+const ist=k=>S.items[k]||(S.items[k]={m:0,s:0,done:false,shown:false,v:[]});
+function stats(tk){let s=0,max=0,err=0,done=0,n=0;
+  const list=tk?TOPICS[tk].tasks:[...GELD,...DIAG];
+  list.forEach(t=>t.items.forEach((it,i)=>{const b=LV[t.lvl].base;max+=b;n++;const st=S.items[t.id+'.'+i];if(st){s+=st.s||0;err+=st.m||0;if(st.done)done++;}}));
+  return {s,max,err,done,n};}
+function taskStats(t){let s=0,max=0,err=0,done=0;t.items.forEach((it,i)=>{max+=LV[t.lvl].base;const st=S.items[t.id+'.'+i];if(st){s+=st.s;err+=st.m;if(st.done)done++;}});return {s,max,err,done,n:t.items.length};}
+
+/* ================= Header ================= */
+function updateHeader(bump){
+  const g=stats('geld'),d=stats('diag'),a=stats();
+  $('#sGeld').textContent=`⭐ ${g.s}/${g.max}`;
+  $('#sDiag').textContent=`⭐ ${d.s}/${d.max}`;
+  $('#sTotal').textContent=a.s;$('#sErr').textContent=a.err;
+  $('#progBar').style.width=(100*a.s/a.max)+'%';
+  document.querySelectorAll('.tbtn').forEach(b=>b.classList.toggle('active',b.dataset.topic===S.view));
+  if(bump){const e=$('#sTotal');e.classList.remove('bump');void e.offsetWidth;e.classList.add('bump');}
+}
+function toast(t){const d=document.createElement('div');d.className='toast';d.textContent=t;document.body.appendChild(d);setTimeout(()=>d.remove(),1400);}
+
+/* ================= Ansichten ================= */
+function go(view){S.view=view;persist();render();window.scrollTo({top:0});}
+function render(){updateHeader();const app=$('#app');app.innerHTML='';
+  if(S.view==='home') return renderHome(app);
+  renderTopic(app,S.view);}
+function renderHome(app){
+  const g=stats('geld'),d=stats('diag');
+  app.innerHTML=`<div class="home"><h1>Hallo! Was möchtest du üben?</h1><p>Wähle ein Thema. Du kannst jederzeit oben wechseln. <span class="note">(üben = practise · wählen = choose)</span></p>
+  <div class="choices">
+   <button class="choice geld" data-go="geld"><div class="letter">A 💶</div><div class="name">Rechnen mit Geld</div><div class="sub">Euro und Cent · Einkaufen · Wechselgeld</div><div class="stars">⭐ ${g.s} / ${g.max} Sterne</div></button>
+   <button class="choice diag" data-go="diag"><div class="letter">B 📊</div><div class="name">Diagramme</div><div class="sub">Ablesen · Zeichnen · Verstehen</div><div class="stars">⭐ ${d.s} / ${d.max} Sterne</div></button>
+  </div>
+  <div class="rules"><b>So bekommst du Sterne ⭐</b><ul>
+   <li>Richtig beim <b>1. Versuch</b> → alle Sterne (Stufe 1–2: ⭐⭐, Stufe 3–4: ⭐⭐⭐).</li>
+   <li>Jeder <b>Fehler</b> kostet einen Stern. ❌ Fehler werden rot gezeigt.</li>
+   <li>Die Aufgaben werden immer schwerer: Stufe 1 → Stufe 4.</li>
+   ${Cloud.configured()?`<li>Dein Fortschritt wird <b>automatisch gespeichert</b> ☁️. Oben siehst du: <b>☁️ Gespeichert</b>.</li><li>Nächste Stunde: Link öffnen → du machst weiter, wo du warst.</li><li>Am Ende der Stunde: <b>💾 Speichern</b> → <b>🚪 Abmelden</b>.</li>`
+     :`<li>Am Ende: <b>💾 Speichern</b> drücken, Namen eingeben und die <b>Datei</b> abgeben.</li><li>Nächste Stunde: <b>📂 Datei laden</b> und deine Datei wählen. Dann machst du weiter, wo du warst.</li>`}</ul>
+   <span class="note">Versuch = try · Fehler = mistake · schwer = difficult · ${Cloud.configured()?'automatisch = automatically · abmelden = log out':'Datei = file'}</span></div>${S.name&&Cloud.active()?`<div style="margin-top:14px"><span class="note">👤 Angemeldet: <b>${S.name.replace(/[<>&"]/g,'')}</b> · nicht du? <a href="#" onclick="openSave();return false">Abmelden</a></span></div>`:''}</div>`;
+  app.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go));
+}
+function renderTopic(app,tk){
+  const T=TOPICS[tk],tasks=T.tasks;let ci=S.cur[tk]||0;if(ci>=tasks.length)ci=0;
+  const st=stats(tk);
+  let h=`<div class="topic-head"><h2>${T.letter} ${T.icon} ${T.name==='Geld'?'Rechnen mit Geld':'Diagramme'}</h2><span class="note">⭐ ${st.s}/${st.max} · erledigt ${st.done}/${st.n}</span></div><div class="levels">`;
+  [1,2,3,4].forEach(l=>{const ts=tasks.map((t,i)=>[t,i]).filter(x=>x[0].lvl===l);if(!ts.length)return;
+    h+=`<div class="lvl"><span class="lname">${LV[l].name}</span>`;
+    ts.forEach(([t,i])=>{const s=taskStats(t);const cls=(i===ci?' cur':'')+(s.done===s.n?' full':(s.done>0?' part':''));
+      h+=`<button class="chip${cls}" data-i="${i}">${t.nr}<span class="cs">${s.s}/${s.max}⭐</span></button>`;});
+    h+='</div>';});
+  h+='</div>';app.innerHTML=h;
+  app.querySelectorAll('.chip').forEach(c=>c.onclick=()=>{S.cur[tk]=+c.dataset.i;persist();render();});
+  app.appendChild(taskEl(tasks[ci],tk,ci,tasks.length));
+}
+function taskEl(t,tk,ci,n){
+  const d=document.createElement('div');d.className='task';
+  const s=taskStats(t);
+  d.innerHTML=`<div class="task-top"><span class="nr">${/^\d+$/.test(t.nr)?'Aufgabe '+t.nr:(t.nr.startsWith('B')?'Beispiel':t.nr==='M'?'Merke':'Extra')}</span><h3>${t.title}</h3><span class="tstars">⭐ ${s.s}/${s.max}</span></div>
+   <div class="note">${LV[t.lvl].name}</div>
+   ${t.text?`<div class="ttext">${t.text}</div>`:''}${t.gloss?`<div class="gloss">🇬🇧 ${t.gloss}</div>`:''}
+   ${t.fig?`<div class="fig">${t.fig()}</div>`:''}`;
+  t.items.forEach((it,i)=>d.appendChild(itemEl(t,i)));
+  const nav=document.createElement('div');nav.className='nav';
+  nav.innerHTML=`<button class="btn sec" ${ci===0?'disabled':''} id="prevT">◀ Zurück</button><button class="btn" ${ci===n-1?'disabled':''} id="nextT">Weiter ▶</button>`;
+  d.appendChild(nav);
+  nav.querySelector('#prevT').onclick=()=>{S.cur[tk]=ci-1;persist();render();window.scrollTo({top:0});};
+  nav.querySelector('#nextT').onclick=()=>{S.cur[tk]=ci+1;persist();render();window.scrollTo({top:0});};
+  return d;
+}
+const LET='abcdefghijklmnop';
+function starsHTML(st,base){let h='';for(let k=0;k<base;k++)h+=`<span class="${st.done&&k<st.s?'on':'off'}">★</span>`;return h;}
+function solText(it){
+  if(it.ch) return it.ch[it.a];
+  if(it.b) return it.b.labels.map((l,i)=>`${l}: ${fmtNum(it.b.targets[i])} ${it.b.unit}`).join(' · ');
+  return it.f.map(f=>(f.pre?f.pre+' ':'')+(f.t==='sel'?f.ans:fmtNum(f.ans,f.unit)+' '+(f.unit||''))).join(' · ');
+}
+function itemEl(t,i){
+  const it=t.items[i],key=t.id+'.'+i,st=ist(key),base=LV[t.lvl].base;
+  const el=document.createElement('div');el.className='item'+(st.shown?' shown':st.done?' done':'');
+  el.innerHTML=`<div class="ihead"><span class="ilet">${t.items.length>1?LET[i]+')':''}</span><div class="iq">${it.q}</div><span class="istars">${starsHTML(st,base)}</span></div>`;
+  const fb=document.createElement('div');fb.className='fb';
+  const showFB=(cls,txt)=>{fb.className='fb '+cls;fb.innerHTML=txt;};
+  const finish=()=>{st.done=true;st.s=Math.max(0,base-st.m);persist();
+    if(st.s>0) toast(`+${st.s} ⭐`);updateHeader(true);
+    el.className='item done';el.querySelector('.istars').innerHTML=starsHTML(st,base);
+    showFB('ok',`✅ Richtig! ${st.s>0?'+'+st.s+' ⭐':'(keine Sterne mehr – aber gut gemacht!)'}`);
+    refreshChips();};
+  const solBtn=document.createElement('button');solBtn.className='btn sol';solBtn.textContent='💡 Lösung zeigen (0 ⭐)';
+  solBtn.style.display=(!st.done&&st.m>=base)?'inline-block':'none';
+  solBtn.onclick=()=>{st.done=true;st.shown=true;st.s=0;persist();updateHeader();render();};
+
+  /* --- Auswahl (Multiple Choice) --- */
+  if(it.ch){
+    const box=document.createElement('div');box.className='opts';st.wrong=st.wrong||[];
+    it.ch.forEach((c,k)=>{const b=document.createElement('button');b.className='opt';b.innerHTML=c;
+      if(st.wrong.includes(k)) b.classList.add('bad');
+      if(st.done&&k===it.a) b.classList.add('ok');
+      b.disabled=st.done||st.wrong.includes(k);
+      b.onclick=()=>{if(k===it.a){b.classList.add('ok');box.querySelectorAll('button').forEach(x=>x.disabled=true);finish();}
+        else{st.m++;st.wrong.push(k);b.classList.add('bad');b.disabled=true;persist();updateHeader();
+          showFB('bad','❌ Leider falsch. Lies noch einmal genau und versuche es erneut!');
+          if(st.m>=base) solBtn.style.display='inline-block';}};
+      box.appendChild(b);});
+    el.appendChild(box);
+    const acts=document.createElement('div');acts.className='acts';acts.appendChild(solBtn);el.appendChild(acts);
+    el.appendChild(fb);
+    if(st.shown) showFB('info','💡 Lösung: '+solText(it));else if(st.done) showFB('ok',`✅ Richtig! ${st.s} ⭐`);
+    return el;
+  }
+  /* --- Diagramm zeichnen --- */
+  if(it.b){
+    const B=it.b;if(!st.bv||st.bv.length!==B.labels.length) st.bv=B.labels.map(()=>0);
+    if(st.done) st.bv=B.targets.slice();
+    const tol=B.tol!=null?B.tol:B.step/2-1e-9;
+    const wrap=document.createElement('div');wrap.className='fig';
+    const hz=B.orient==='h',W=600,H=hz?60+B.labels.length*46:330;
+    const ml=hz?95:50,mr=24,mt=18,mb=44,pw=W-ml-mr,ph=H-mt-mb,n=B.labels.length,band=(hz?ph:pw)/n;
+    const P=v=>hz?ml+v/B.max*pw:mt+ph-v/B.max*ph;
+    let s=`<svg class="builder" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family="system-ui,sans-serif" font-size="13"><rect width="${W}" height="${H}" fill="#fff"/>`;
+    for(let v=0;v<=B.max+1e-9;v+=B.step*(B.step<1?1:(B.max>50?5:1))){const p=P(v);s+=hz?`<line x1="${p}" y1="${mt}" x2="${p}" y2="${mt+ph}" stroke="#f0f0f0"/>`:`<line x1="${ml}" y1="${p}" x2="${ml+pw}" y2="${p}" stroke="#f0f0f0"/>`;}
+    for(let v=0;v<=B.max+1e-9;v+=B.tick){const p=P(v);s+=hz?`<line x1="${p}" y1="${mt}" x2="${p}" y2="${mt+ph}" stroke="#bbb"/><text x="${p}" y="${mt+ph+18}" text-anchor="middle">${v}</text>`:`<line x1="${ml}" y1="${p}" x2="${ml+pw}" y2="${p}" stroke="#bbb"/><text x="${ml-6}" y="${p+4}" text-anchor="end">${v}</text>`;}
+    B.labels.forEach((l,k)=>{const c=PAL[(k+1)%PAL.length];
+      s+=hz?`<rect data-k="${k}" class="bar" x="${ml}" y="${mt+band*k+band*.2}" height="${band*.6}" width="0" fill="${c}" opacity=".9"/><text x="${ml-8}" y="${mt+band*k+band/2+4}" text-anchor="end">${l}</text>`
+           :`<rect data-k="${k}" class="bar" x="${ml+band*k+band*.18}" width="${band*.64}" y="${mt+ph}" height="0" fill="${c}" opacity=".9"/><text x="${ml+band*k+band/2}" y="${mt+ph+18}" text-anchor="middle">${l}</text>`;
+      s+=`<text data-t="${k}" font-weight="700" text-anchor="middle"></text>`;});
+    s+=`<line x1="${ml}" y1="${mt-4}" x2="${ml}" y2="${mt+ph}" stroke="#333" stroke-width="1.5"/><line x1="${ml}" y1="${mt+ph}" x2="${ml+pw+6}" y2="${mt+ph}" stroke="#333" stroke-width="1.5"/>`;
+    s+=hz?`<text x="${ml+pw}" y="${mt+ph+36}" text-anchor="end" font-style="italic">Länge in ${B.unit}</text>`:`<text x="${ml+4}" y="${mt-4}" font-style="italic">Höhe in ${B.unit}</text>`;
+    wrap.innerHTML=s+'</svg>';el.appendChild(wrap);
+    const svg=wrap.querySelector('svg');
+    const ctl=document.createElement('div');ctl.className='bctl';
+    B.labels.forEach((l,k)=>{const c=document.createElement('span');c.className='bc';c.dataset.k=k;
+      c.innerHTML=`<b>${l}</b><button data-d="-1">−</button><span class="bv"></span><button data-d="1">+</button>`;ctl.appendChild(c);});
+    el.appendChild(ctl);
+    const snap=v=>Math.min(B.max,Math.max(0,Math.round(v/B.step)*B.step));
+    const draw=()=>{B.labels.forEach((l,k)=>{const v=st.bv[k],r=svg.querySelector(`rect[data-k="${k}"]`),tx=svg.querySelector(`text[data-t="${k}"]`);
+      if(hz){r.setAttribute('width',P(v)-ml);tx.setAttribute('x',P(v)+22);tx.setAttribute('y',mt+band*k+band/2+4);}
+      else{r.setAttribute('y',P(v));r.setAttribute('height',mt+ph-P(v));tx.setAttribute('x',ml+band*k+band/2);tx.setAttribute('y',P(v)-5);}
+      tx.textContent=v?fmtNum(v):'';
+      ctl.querySelector(`.bc[data-k="${k}"] .bv`).textContent=fmtNum(v)+' '+B.unit;});};
+    draw();
+    if(!st.done){
+      ctl.querySelectorAll('button').forEach(b=>b.onclick=()=>{const k=+b.parentNode.dataset.k;st.bv[k]=snap(st.bv[k]+(+b.dataset.d)*B.step);b.parentNode.className='bc';draw();persist();});
+      let drag=null;
+      const pt=e=>{const r=svg.getBoundingClientRect();return [(e.clientX-r.left)*W/r.width,(e.clientY-r.top)*H/r.height];};
+      const setFrom=(e)=>{const [x,y]=pt(e);let k=drag;
+        const v=hz?(x-ml)/pw*B.max:(mt+ph-y)/ph*B.max;st.bv[k]=snap(v);ctl.querySelector(`.bc[data-k="${k}"]`).className='bc';draw();};
+      svg.addEventListener('pointerdown',e=>{const [x,y]=pt(e);const k=Math.floor(hz?(y-mt)/band:(x-ml)/band);if(k<0||k>=n)return;drag=k;svg.setPointerCapture(e.pointerId);setFrom(e);});
+      svg.addEventListener('pointermove',e=>{if(drag!==null)setFrom(e);});
+      const up=()=>{if(drag!==null){drag=null;persist();}};svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+    }
+    const acts=document.createElement('div');acts.className='acts';
+    const cb=document.createElement('button');cb.className='btn';cb.textContent='✔ Prüfen';cb.disabled=st.done;
+    cb.onclick=()=>{let ok=true;B.targets.forEach((tv,k)=>{const good=Math.abs(st.bv[k]-tv)<=tol;ctl.querySelector(`.bc[data-k="${k}"]`).className='bc '+(good?'ok':'bad');if(!good)ok=false;});
+      if(ok){cb.disabled=true;solBtn.style.display='none';finish();}
+      else{st.m++;persist();updateHeader();const w=B.targets.filter((tv,k)=>Math.abs(st.bv[k]-tv)>tol).length;
+        showFB('bad',`❌ ${w} ${w===1?'Säule/Balken ist':'Säulen/Balken sind'} noch falsch (rot). Rechne die Länge noch einmal nach!`);
+        if(st.m>=base) solBtn.style.display='inline-block';}};
+    acts.appendChild(cb);acts.appendChild(solBtn);el.appendChild(acts);el.appendChild(fb);
+    if(st.shown) showFB('info','💡 Lösung: '+solText(it));else if(st.done) showFB('ok',`✅ Richtig! ${st.s} ⭐`);
+    return el;
+  }
+  /* --- Eingabefelder --- */
+  const box=document.createElement('div');box.className=it.grid?'fgrid':'fields';
+  const inputs=[];
+  it.f.forEach((f,k)=>{const w=document.createElement('label');w.className='fld';
+    if(f.pre) w.innerHTML=`<span class="pre">${f.pre}</span>`;
+    let inp;
+    if(f.t==='sel'){inp=document.createElement('select');f.opts.forEach(o=>{const op=document.createElement('option');op.textContent=o;op.value=o;inp.appendChild(op);});}
+    else{inp=document.createElement('input');inp.type='text';inp.inputMode='decimal';inp.autocomplete='off';inp.placeholder='?';}
+    if(st.done){inp.value=f.t==='sel'?f.ans:fmtNum(f.ans,f.unit);inp.disabled=true;inp.className='ok';}
+    else if(st.v[k]!=null) inp.value=st.v[k];
+    inp.addEventListener('input',()=>{st.v[k]=inp.value;inp.className='';persist();});
+    inp.addEventListener('change',()=>{st.v[k]=inp.value;persist();});
+    inp.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();check();}});
+    w.appendChild(inp);
+    if(f.unit&&f.t!=='sel'){const u=document.createElement('span');u.textContent=f.unit;w.appendChild(u);}
+    inputs.push(inp);box.appendChild(w);});
+  el.appendChild(box);
+  const acts=document.createElement('div');acts.className='acts';
+  const cb=document.createElement('button');cb.className='btn';cb.textContent='✔ Prüfen';cb.disabled=st.done;
+  acts.appendChild(cb);acts.appendChild(solBtn);el.appendChild(acts);el.appendChild(fb);
+  function check(){if(st.done)return;
+    let empty=false,nan=false,ok=true;
+    it.f.forEach((f,k)=>{const inp=inputs[k],raw=inp.value;
+      if(f.t==='sel'){if(raw==='?'){empty=true;inp.className='bad';ok=false;return;}const g=raw===f.ans;inp.className=g?'ok':'bad';if(!g)ok=false;return;}
+      if(raw.trim()===''){empty=true;inp.className='bad';ok=false;return;}
+      const v=parseNum(raw);if(isNaN(v)){nan=true;inp.className='bad';ok=false;return;}
+      const g=Math.abs(v-f.ans)<=(f.tol!=null?f.tol:0.001);inp.className=g?'ok':'bad';if(!g)ok=false;});
+    if(ok){cb.disabled=true;solBtn.style.display='none';inputs.forEach(x=>x.disabled=true);finish();return;}
+    if(empty||nan){showFB('info',empty?'✏️ Bitte fülle alle Felder aus. (fill in all boxes)':'✏️ Bitte schreibe nur eine Zahl, z. B. 4,80');return;}
+    st.m++;persist();updateHeader();
+    const nw=inputs.filter(x=>x.className==='bad').length;
+    let msg=`❌ Leider ${nw>1?nw+' Felder':'falsch'}${nw>1?' falsch':''}. Die roten Felder stimmen nicht. Versuche es noch einmal!`;
+    if(it.hint) msg+=`<br>💡 Tipp: ${it.hint}`;
+    showFB('bad',msg);
+    if(st.m>=base) solBtn.style.display='inline-block';}
+  cb.onclick=check;
+  if(st.shown) showFB('info','💡 Lösung: '+solText(it));else if(st.done) showFB('ok',`✅ Richtig! ${st.s} ⭐`);
+  return el;
+}
+function refreshChips(){const tk=S.view;if(!TOPICS[tk])return;const tasks=TOPICS[tk].tasks;
+  document.querySelectorAll('.chip').forEach(c=>{const t=tasks[+c.dataset.i],s=taskStats(t);c.querySelector('.cs').textContent=`${s.s}/${s.max}⭐`;
+    c.classList.toggle('full',s.done===s.n);c.classList.toggle('part',s.done>0&&s.done<s.n);});
+  const t=tasks[S.cur[tk]||0],s=taskStats(t);const ts=document.querySelector('.tstars');if(ts)ts.textContent=`⭐ ${s.s}/${s.max}`;
+  const st=stats(tk),hn=document.querySelector('.topic-head .note');if(hn)hn.textContent=`⭐ ${st.s}/${st.max} · erledigt ${st.done}/${st.n}`;}
+
+/* ================= Speichern als Bild ================= */
+function makeImage(name){
+  const rows=Math.max(GELD.length,DIAG.length),W=1000,H=300+rows*30+70,sc=2;
+  const c=document.createElement('canvas');c.width=W*sc;c.height=H*sc;const x=c.getContext('2d');x.scale(sc,sc);
+  x.fillStyle='#f4f1ea';x.fillRect(0,0,W,H);
+  x.fillStyle='#1f2a37';x.fillRect(0,0,W,90);
+  x.fillStyle='#ffd54a';x.font='bold 30px system-ui,sans-serif';x.fillText('⭐ Mein Sterne-Ergebnis',28,48);
+  x.fillStyle='#fff';x.font='18px system-ui,sans-serif';x.fillText('Klasse 5 · Rechnen mit Geld & Diagramme',30,76);
+  const now=new Date();x.textAlign='right';x.fillText(now.toLocaleDateString('de-DE')+'  '+now.toLocaleTimeString('de-DE',{hour:'2-digit',minute:'2-digit'}),W-28,76);x.textAlign='left';
+  const a=stats();
+  x.fillStyle='#1f2a37';x.font='bold 26px system-ui,sans-serif';x.fillText('Name: '+(name||'—'),30,135);
+  x.font='bold 40px system-ui,sans-serif';x.fillStyle='#d48b00';x.fillText(`Gesamt: ${a.s} / ${a.max} ⭐`,30,190);
+  x.font='20px system-ui,sans-serif';x.fillStyle='#b91c1c';x.fillText(`Fehler: ${a.err}`,560,190);
+  x.fillStyle='#374151';x.fillText(`Aufgaben erledigt: ${a.done} / ${a.n}`,720,190);
+  [['geld',30,'#e3a21a','#fff4d9'],['diag',515,'#2f80c9','#e3f0fb']].forEach(([tk,x0,col,bg])=>{
+    const T=TOPICS[tk],s=stats(tk),w=455;
+    x.fillStyle=bg;x.fillRect(x0,215,w,H-215-50);
+    x.fillStyle=col;x.fillRect(x0,215,8,H-215-50);
+    x.fillStyle='#1f2a37';x.font='bold 21px system-ui,sans-serif';x.fillText(`${T.letter} ${T.name}: ${s.s}/${s.max} ⭐`,x0+20,245);
+    x.fillStyle='#ddd';x.fillRect(x0+20,256,w-40,10);x.fillStyle=col;x.fillRect(x0+20,256,(w-40)*s.s/s.max,10);
+    x.font='16px system-ui,sans-serif';
+    T.tasks.forEach((t,i)=>{const ts=taskStats(t),y=295+i*30;
+      x.fillStyle='#1f2a37';const lab=(/^\d+$/.test(t.nr)?'Nr. '+t.nr:t.nr)+' '+t.title;x.fillText(lab.length>30?lab.slice(0,29)+'…':lab,x0+20,y);
+      x.textAlign='right';x.fillStyle=ts.s===ts.max?'#15803d':(ts.s>0?'#b45309':'#9ca3af');x.fillText(`${ts.s}/${ts.max} ★`,x0+w-80,y);
+      x.fillStyle='#b91c1c';x.fillText(ts.err?`❌${ts.err}`:'',x0+w-20,y);x.textAlign='left';});
+  });
+  x.fillStyle='#6b7280';x.font='14px system-ui,sans-serif';x.fillText('GSIS · Mathematik Klasse 5 · Lambacher Schweizer S. 53–59',30,H-18);
+  return c.toDataURL('image/png');
+}
+function openSave(){$('#modal').classList.add('open');$('#nameIn').value=S.name||'';logoutArm=false;$('#logoutNote').textContent='';
+  const on=Cloud.active();$('#logoutBtn').style.display=on?'':'none';
+  $('#whoami').innerHTML=on?`👤 Angemeldet: <b>${(S.name||Cloud.user().u).replace(/[<>&"]/g,'')}</b> <span class="note">(${Cloud.user().u})</span>`:'';
+  if(!on)$('#modal details').open=true;
+  $('#saveNote').textContent='';$('#certImg').style.display='none';$('#dlLink').style.display='none';
+  Cloud.now();}
+function buildImg(){if(!Cloud.active()){S.name=$('#nameIn').value.trim();persist();}
+  const url=makeImage(S.name);const img=$('#certImg');img.src=url;img.style.display='block';
+  const a=$('#dlLink');a.href=url;a.download='Sterne_'+(S.name||'Ergebnis').replace(/[^\wäöüÄÖÜß-]+/g,'_')+'.png';a.style.display='inline-block';}
+let logoutArm=false;
+$('#logoutBtn').onclick=async()=>{const b=$('#logoutBtn');b.disabled=true;$('#logoutNote').textContent='⏳ …';
+  const ok=await Cloud.logout(logoutArm);b.disabled=false;
+  if(ok){$('#modal').classList.remove('open');$('#logoutNote').textContent='';logoutArm=false;return;}
+  logoutArm=true;$('#logoutNote').textContent='⚠️ Noch nicht gespeichert (kein Internet?). Warte kurz – oder tippe noch einmal, um trotzdem abzumelden.';};
+$('#makeImg').onclick=buildImg;
+function summary(){const a=stats(),g=stats('geld'),d=stats('diag');
+  const tasks={};[...GELD,...DIAG].forEach(t=>{const x=taskStats(t);tasks[t.id]=[x.s,x.max,x.err,x.done,x.n,(GELD.includes(t)?'A ':'B ')+t.nr,t.title];});
+  return {stars:a.s,max:a.max,err:a.err,done:a.done,n:a.n,geld:[g.s,g.max,g.err],diag:[d.s,d.max,d.err],tasks};}
+const two=n=>String(n).padStart(2,'0');
+function saveFile(){
+  const name=$('#nameIn').value.trim()||S.name;
+  if(!name){$('#saveNote').textContent='✏️ Bitte zuerst deinen Namen eingeben!';$('#nameIn').focus();return;}
+  S.name=name;persist();
+  const now=new Date(),sm=summary();
+  const data={app:'k5-geld-diagramme',v:1,name,saved:now.toISOString(),sum:sm,state:{items:S.items,cur:S.cur}};
+  const blob=new Blob([k5encode(data)],{type:'application/octet-stream'});
+  const stamp=`${now.getFullYear()}-${two(now.getMonth()+1)}-${two(now.getDate())}_${two(now.getHours())}-${two(now.getMinutes())}`;
+  const safe=name.replace(/ä/g,'ae').replace(/ö/g,'oe').replace(/ü/g,'ue').replace(/Ä/g,'Ae').replace(/Ö/g,'Oe').replace(/Ü/g,'Ue').replace(/ß/g,'ss').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^A-Za-z0-9-]+/g,'_').replace(/^_+|_+$/g,'')||'Schueler';
+  const fname=`${safe}_${stamp}_${sm.stars}Sterne_${sm.err}Fehler.sterne`;
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=fname;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},4000);
+  $('#saveNote').textContent='✅ Gespeichert: '+fname;}
+$('#saveFile').onclick=saveFile;
+$('#loadBtn').onclick=()=>{$('#fileIn').value='';$('#fileIn').click();};
+$('#fileIn').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();
+  r.onload=()=>{try{const {data,valid}=k5decode(r.result);
+      if(!valid||data.app!=='k5-geld-diagramme') throw new Error('Diese Datei wurde verändert oder passt nicht zu dieser Seite.');
+      S.items=data.state.items||{};S.cur=data.state.cur||{geld:0,diag:0};if(!Cloud.active())S.name=data.name||'';S.view='home';persist();render();$('#modal').classList.remove('open');
+      toast(`📂 ${S.name}: ${stats().s} ⭐ geladen`);}
+    catch(err){const d=document.createElement('div');d.className='toast';d.style.cssText='color:#fff;background:#b91c1c;font-size:1.05rem;animation:none';d.textContent='❌ '+err.message;document.body.appendChild(d);setTimeout(()=>d.remove(),4500);}};
+  r.readAsText(f);};
+$('#nameIn').addEventListener('keydown',e=>{if(e.key==='Enter')buildImg();});
+$('#closeModal').onclick=()=>$('#modal').classList.remove('open');
+$('#saveBtn').onclick=openSave;
+$('#homeBtn').onclick=()=>go('home');
+document.querySelectorAll('.tbtn').forEach(b=>b.onclick=()=>go(b.dataset.topic));
+Cloud.init({
+  app:APP_ID,
+  titel:'Klasse 5 · Geld & Diagramme',
+  getState:()=>({items:S.items,cur:S.cur}),
+  setState:st=>{S.items=(st&&st.items)||{};S.cur=(st&&st.cur)||{geld:0,diag:0};if(!st){S.name='';S.view='home';}persistLocal();render();},
+  getSummary:summary,
+  onLogin:info=>{S.name=info.name||info.u;persistLocal();render();}
+});
+render();
+</script>
+</body>
+</html>
